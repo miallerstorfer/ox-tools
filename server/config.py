@@ -65,7 +65,29 @@ def load_config(config_path: Optional[Path] = None) -> Config:
 
 
 def _load_yaml_config(path: Path) -> Config:
-    """Parse a YAML config file into a Config object."""
+    """Parse a YAML config file into a Config object.
+
+    Relative paths in tool_paths and policies_path are resolved
+    relative to the config file's directory, not CWD.
+    """
+    config_dir = path.resolve().parent
     with open(path) as f:
         data = yaml.safe_load(f) or {}
+
+    # Resolve relative paths against config file location
+    if "tool_paths" in data:
+        resolved = []
+        for p in data["tool_paths"]:
+            tp = Path(p)
+            if not tp.is_absolute():
+                tp = config_dir / tp
+            resolved.append(str(tp.resolve()))
+        data["tool_paths"] = resolved
+
+    if "policies_path" in data:
+        pp = Path(data["policies_path"])
+        if not pp.is_absolute():
+            pp = config_dir / pp
+        data["policies_path"] = str(pp.resolve())
+
     return Config(**data)
