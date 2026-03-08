@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import List, Optional
 
 import yaml
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
@@ -23,8 +23,25 @@ class ServerConfig(BaseModel):
     workers: int = 1
 
 
+class SafetyConfig(BaseModel):
+    enabled: bool = False
+    model_url: str = os.environ.get(
+        "SAFETY_MODEL_URL",
+        "http://127.0.0.1:11434/v1/chat/completions",
+    )
+    model_name: str = os.environ.get(
+        "SAFETY_MODEL_NAME",
+        "qwen3.5-9b",
+    )
+    timeout_seconds: int = 5
+    session_history_size: int = 10
+    fail_mode: str = "open"
+    skip_tools: List[str] = Field(default_factory=list)
+
+
 class Config(BaseModel):
     server: ServerConfig = ServerConfig()
+    safety: SafetyConfig = SafetyConfig()
     tool_paths: List[str] = ["./tools"]
     policies_path: str = "./policies"
 

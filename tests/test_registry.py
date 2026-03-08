@@ -8,7 +8,7 @@ def test_scan_finds_all_tools(registry: ToolRegistry):
     expected = {
         "read_file", "write_file", "list_directory", "search_files",
         "git_status", "git_diff", "git_commit", "git_log",
-        "system_info", "weather_current", "weather_forecast",
+        "system_info", "shell_exec", "weather_current", "weather_forecast",
     }
     loaded = set(registry.tools.keys())
     for name in expected:

@@ -1,0 +1,60 @@
+name: shell_exec
+version: "1.0.0"
+category: system
+description: "Führt einen Shell-Befehl aus und gibt stdout/stderr zurück. Jeder Befehl wird vom Safety-Checker geprüft."
+permission_level: execute
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    command:
+      type: string
+      description: "Der auszuführende Shell-Befehl"
+    working_dir:
+      type: string
+      description: "Arbeitsverzeichnis (optional, default: Home-Verzeichnis)"
+      default: "~"
+    timeout:
+      type: integer
+      description: "Timeout in Sekunden (optional, default: 30, max: 120)"
+      default: 30
+    shell:
+      type: string
+      description: "Shell (optional, default: /bin/bash)"
+      default: "/bin/bash"
+  required:
+    - command
+
+returns:
+  type: object
+  properties:
+    stdout:
+      type: string
+      description: "Standard-Output des Befehls"
+    stderr:
+      type: string
+      description: "Standard-Error des Befehls"
+    exit_code:
+      type: integer
+      description: "Exit-Code (0 = Erfolg)"
+    command:
+      type: string
+      description: "Der ausgeführte Befehl (Echo zur Nachvollziehbarkeit)"
+    execution_time_ms:
+      type: integer
+      description: "Ausführungszeit in Millisekunden"
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 120
+  max_output_bytes: 1048576
+
+tags:
+  - shell
+  - command
+  - execute
+  - system

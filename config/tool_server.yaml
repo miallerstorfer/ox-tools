@@ -6,7 +6,7 @@ server:
 # Tool paths: scanned in order.
 # Later paths override earlier ones on name collision.
 tool_paths:
-  - "./tools"
+  - "../tools"
 
 # Path to agents.yaml etc.
-policies_path: "./policies"
+policies_path: "../policies"

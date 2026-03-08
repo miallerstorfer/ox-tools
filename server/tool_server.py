@@ -26,6 +26,7 @@ from server.maturity import can_promote
 from server.openai_compat import tools_to_openai
 from server.permissions import PermissionManager
 from server.registry import ToolRegistry
+from server.safety_checker import SafetyChecker
 from server.schemas import (
     ErrorDetail,
     ExecRequest,
@@ -43,7 +44,16 @@ logger = logging.getLogger(__name__)
 config = load_config()
 registry = ToolRegistry()
 permissions = PermissionManager()
-executor = ToolExecutor(registry, permissions)
+safety_checker = SafetyChecker(
+    enabled=config.safety.enabled,
+    model_url=config.safety.model_url,
+    model_name=config.safety.model_name,
+    timeout_seconds=config.safety.timeout_seconds,
+    session_history_size=config.safety.session_history_size,
+    fail_mode=config.safety.fail_mode,
+    skip_tools=config.safety.skip_tools,
+)
+executor = ToolExecutor(registry, permissions, safety_checker)
 
 START_TIME = time.monotonic()
 

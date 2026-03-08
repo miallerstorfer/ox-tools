@@ -62,6 +62,7 @@ class ExecRequest(BaseModel):
     arguments: Dict[str, Any] = Field(default_factory=dict)
     agent: str
     request_id: str = ""
+    session_id: str = ""
 
 
 class ErrorDetail(BaseModel):

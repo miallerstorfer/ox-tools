@@ -8,10 +8,11 @@ import os
 import subprocess
 import time
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from server.permissions import PermissionManager
 from server.registry import ToolRegistry
+from server.safety_checker import SafetyChecker
 from server.schemas import ErrorDetail, ExecRequest, ExecResult
 
 logger = logging.getLogger(__name__)
@@ -20,9 +21,15 @@ logger = logging.getLogger(__name__)
 class ToolExecutor:
     """Executes tools: permission check, validation, subprocess, result parsing."""
 
-    def __init__(self, registry: ToolRegistry, permissions: PermissionManager) -> None:
+    def __init__(
+        self,
+        registry: ToolRegistry,
+        permissions: PermissionManager,
+        safety_checker: Optional[SafetyChecker] = None,
+    ) -> None:
         self.registry = registry
         self.permissions = permissions
+        self.safety_checker = safety_checker or SafetyChecker()
 
     def execute(self, request: ExecRequest) -> ExecResult:
         """Execute a tool and return the result."""
@@ -46,6 +53,15 @@ class ToolExecutor:
             else:
                 code = "PERMISSION_DENIED"
             return self._error_result(request, start_time, code, msg)
+
+        # Safety check
+        safe, safety_msg = self.safety_checker.check(
+            request.tool_name, request.arguments, request.agent, request.session_id,
+        )
+        if not safe:
+            return self._error_result(
+                request, start_time, "SAFETY_BLOCKED", safety_msg,
+            )
 
         # Validate required arguments
         validation_error = self._validate_arguments(tool.parameters, request.arguments)
