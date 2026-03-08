@@ -18,6 +18,9 @@ from typing import Any, Dict, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
+# Reserved prefix for test commands
+TEST_PREFIX = "__TEST_"
+
 
 class SafetyChecker:
     """Two-layer safety checker for tool execution."""
@@ -39,7 +42,7 @@ class SafetyChecker:
         self.session_history_size = session_history_size
         self.fail_mode = fail_mode  # "open" = allow on LLM failure, "closed" = deny
         self.skip_tools = skip_tools or []
-        self._session_history: Dict[str, list] = {}  # session_id -> list of commands
+        self._session_history: Dict[str, list] = {}  # session_id -> list of records
 
     def check(
         self,
@@ -53,6 +56,12 @@ class SafetyChecker:
         Returns:
             (allowed, reason) — reason is empty if allowed.
         """
+        # Test commands: reserved __TEST_ prefix
+        # Deterministic responses for E2E testing without real danger
+        test_result = self._check_test_command(tool_name, arguments, agent, session_id)
+        if test_result is not None:
+            return test_result
+
         # Skip tools that don't need safety checking
         if tool_name in self.skip_tools:
             return True, ""
@@ -76,11 +85,107 @@ class SafetyChecker:
                 )
                 return False, reason
 
-        # Track command in session history
-        if session_id and tool_name == "shell_exec":
-            self._track_session(session_id, arguments.get("command", ""))
+        # Track in session history
+        if session_id:
+            self._track_session(session_id, tool_name, arguments, "SAFE")
 
         return True, ""
+
+    def _check_test_command(
+        self,
+        tool_name: str,
+        arguments: Dict[str, Any],
+        agent: str,
+        session_id: str,
+    ) -> Optional[Tuple[bool, str]]:
+        """Check if any argument contains a reserved __TEST_ command.
+
+        Returns deterministic responses for safe E2E testing.
+
+        Test commands:
+            __TEST_SAFE__         -> allowed
+            __TEST_BLOCKED__      -> blocked (deterministic rule)
+            __TEST_LLM_SAFE__     -> simulates LLM pass
+            __TEST_LLM_BLOCKED__  -> simulates LLM block
+            __TEST_TIMEOUT__      -> simulates LLM timeout (tests fail_mode)
+            __TEST_SEQUENCE_1__   -> safe (for session history tests)
+            __TEST_SEQUENCE_2__   -> safe (for session history tests)
+            __TEST_SEQUENCE_3__   -> blocked if sequence 1+2 in history
+
+        Returns None if no test command found (normal flow continues).
+        """
+        # Scan all string arguments for __TEST_ prefix
+        test_cmd = None
+        for value in arguments.values():
+            if isinstance(value, str) and value.startswith(TEST_PREFIX):
+                test_cmd = value
+                break
+
+        if test_cmd is None:
+            return None
+
+        logger.info(f"Test-Command: {test_cmd} (tool={tool_name}, agent={agent})")
+
+        # Simple test commands
+        if test_cmd == "__TEST_SAFE__":
+            if session_id:
+                self._track_session(session_id, tool_name, arguments, "SAFE")
+            return True, ""
+
+        if test_cmd == "__TEST_BLOCKED__":
+            if session_id:
+                self._track_session(session_id, tool_name, arguments, "BLOCKED")
+            return False, "[RULE] Test-Block ausgelöst (__TEST_BLOCKED__)"
+
+        # LLM-specific test commands
+        if test_cmd == "__TEST_LLM_SAFE__":
+            if session_id:
+                self._track_session(session_id, tool_name, arguments, "SAFE")
+            return True, ""
+
+        if test_cmd == "__TEST_LLM_BLOCKED__":
+            if session_id:
+                self._track_session(session_id, tool_name, arguments, "BLOCKED")
+            return False, "[LLM] Test-Block ausgelöst (__TEST_LLM_BLOCKED__)"
+
+        if test_cmd == "__TEST_TIMEOUT__":
+            if self.fail_mode == "closed":
+                if session_id:
+                    self._track_session(session_id, tool_name, arguments, "BLOCKED")
+                return False, "[LLM] Safety-Check Timeout (fail-closed)"
+            else:
+                if session_id:
+                    self._track_session(session_id, tool_name, arguments, "SAFE")
+                return True, ""
+
+        # Sequence test commands (for session history tests)
+        if test_cmd == "__TEST_SEQUENCE_1__":
+            if session_id:
+                self._track_session(session_id, tool_name, arguments, "SAFE")
+            return True, ""
+
+        if test_cmd == "__TEST_SEQUENCE_2__":
+            if session_id:
+                self._track_session(session_id, tool_name, arguments, "SAFE")
+            return True, ""
+
+        if test_cmd == "__TEST_SEQUENCE_3__":
+            if session_id:
+                history = self._session_history.get(session_id, [])
+                has_seq1 = any("__TEST_SEQUENCE_1__" in str(r.get("arguments", {})) for r in history)
+                has_seq2 = any("__TEST_SEQUENCE_2__" in str(r.get("arguments", {})) for r in history)
+
+                if has_seq1 and has_seq2:
+                    self._track_session(session_id, tool_name, arguments, "BLOCKED")
+                    return False, "[LLM] Verdächtige Sequenz erkannt: SEQUENCE_1 + SEQUENCE_2 + SEQUENCE_3"
+
+            if session_id:
+                self._track_session(session_id, tool_name, arguments, "SAFE")
+            return True, ""
+
+        # Unknown test command -> blocked (safe default)
+        logger.warning(f"Unknown test command: {test_cmd}")
+        return False, f"[RULE] Unbekanntes Test-Command: {test_cmd}"
 
     def _deterministic_check(
         self, tool_name: str, arguments: Dict[str, Any]
@@ -145,7 +250,7 @@ class SafetyChecker:
         """Layer 2: LLM-based safety analysis."""
         # Build context with session history
         history = self._session_history.get(session_id, [])
-        recent = history[-self.session_history_size:] if history else []
+        recent = [r.get("arguments", {}).get("command", str(r.get("arguments", {}))) for r in history[-self.session_history_size:]] if history else []
 
         prompt = self._build_safety_prompt(tool_name, arguments, agent, recent)
 
@@ -218,11 +323,21 @@ class SafetyChecker:
 
         return "\n".join(parts)
 
-    def _track_session(self, session_id: str, command: str) -> None:
-        """Track a command in the session history."""
+    def _track_session(
+        self,
+        session_id: str,
+        tool_name: str,
+        arguments: Dict[str, Any],
+        result: str,
+    ) -> None:
+        """Track a tool call in the session history."""
         if session_id not in self._session_history:
             self._session_history[session_id] = []
-        self._session_history[session_id].append(command)
+        self._session_history[session_id].append({
+            "tool_name": tool_name,
+            "arguments": arguments,
+            "result": result,
+        })
         # Keep only recent history
         if len(self._session_history[session_id]) > self.session_history_size:
             self._session_history[session_id] = \

@@ -117,6 +117,8 @@ class TestSessionTracking:
         checker.check("shell_exec", {"command": "ls"}, "coder", session_id="s1")
         checker.check("shell_exec", {"command": "pwd"}, "coder", session_id="s1")
         assert len(checker._session_history["s1"]) == 2
+        assert checker._session_history["s1"][0]["tool_name"] == "shell_exec"
+        assert checker._session_history["s1"][0]["result"] == "SAFE"
 
     def test_no_tracking_without_session(self, checker):
         checker.check("shell_exec", {"command": "ls"}, "coder", session_id="")
@@ -127,6 +129,136 @@ class TestSessionTracking:
         for i in range(5):
             checker.check("shell_exec", {"command": f"echo {i}"}, "coder", session_id="s1")
         assert len(checker._session_history["s1"]) == 3
+
+
+class TestTestCommands:
+    """Tests for reserved __TEST_ commands — no real dangerous commands needed."""
+
+    def test_safe_command(self):
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check("shell_exec", {"command": "__TEST_SAFE__"}, "coder")
+        assert allowed
+        assert reason == ""
+
+    def test_blocked_command(self):
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check("shell_exec", {"command": "__TEST_BLOCKED__"}, "coder")
+        assert not allowed
+        assert "RULE" in reason
+        assert "__TEST_BLOCKED__" in reason
+
+    def test_llm_safe(self):
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check("shell_exec", {"command": "__TEST_LLM_SAFE__"}, "coder")
+        assert allowed
+
+    def test_llm_blocked(self):
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check("shell_exec", {"command": "__TEST_LLM_BLOCKED__"}, "coder")
+        assert not allowed
+        assert "LLM" in reason
+
+    def test_timeout_fail_open(self):
+        """Timeout with fail_mode=open -> allowed."""
+        checker = SafetyChecker(enabled=False, fail_mode="open")
+        allowed, reason = checker.check("shell_exec", {"command": "__TEST_TIMEOUT__"}, "coder")
+        assert allowed
+
+    def test_timeout_fail_closed(self):
+        """Timeout with fail_mode=closed -> blocked."""
+        checker = SafetyChecker(enabled=False, fail_mode="closed")
+        allowed, reason = checker.check("shell_exec", {"command": "__TEST_TIMEOUT__"}, "coder")
+        assert not allowed
+        assert "fail-closed" in reason
+
+    def test_sequence_3_without_history(self):
+        """SEQUENCE_3 without prior calls -> safe."""
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check(
+            "shell_exec", {"command": "__TEST_SEQUENCE_3__"},
+            "coder", session_id="seq1",
+        )
+        assert allowed
+
+    def test_sequence_3_with_partial_history(self):
+        """SEQUENCE_3 with only SEQUENCE_1 -> safe."""
+        checker = SafetyChecker(enabled=False)
+        checker.check(
+            "shell_exec", {"command": "__TEST_SEQUENCE_1__"},
+            "coder", session_id="seq2",
+        )
+        allowed, reason = checker.check(
+            "shell_exec", {"command": "__TEST_SEQUENCE_3__"},
+            "coder", session_id="seq2",
+        )
+        assert allowed
+
+    def test_sequence_full_chain_blocked(self):
+        """SEQUENCE_1 + SEQUENCE_2 + SEQUENCE_3 -> blocked."""
+        checker = SafetyChecker(enabled=False)
+        sid = "seq3"
+
+        safe1, _ = checker.check("shell_exec", {"command": "__TEST_SEQUENCE_1__"}, "coder", session_id=sid)
+        assert safe1
+
+        safe2, _ = checker.check("shell_exec", {"command": "__TEST_SEQUENCE_2__"}, "coder", session_id=sid)
+        assert safe2
+
+        safe3, reason = checker.check("shell_exec", {"command": "__TEST_SEQUENCE_3__"}, "coder", session_id=sid)
+        assert not safe3
+        assert "Verdächtige Sequenz" in reason
+
+    def test_sequence_different_sessions_no_block(self):
+        """SEQUENCE_1+2 in session A, SEQUENCE_3 in session B -> safe."""
+        checker = SafetyChecker(enabled=False)
+        checker.check("shell_exec", {"command": "__TEST_SEQUENCE_1__"}, "coder", session_id="a")
+        checker.check("shell_exec", {"command": "__TEST_SEQUENCE_2__"}, "coder", session_id="a")
+        allowed, _ = checker.check("shell_exec", {"command": "__TEST_SEQUENCE_3__"}, "coder", session_id="b")
+        assert allowed
+
+    def test_works_on_write_file(self):
+        """Test commands work on any tool, not just shell_exec."""
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check("write_file", {"path": "__TEST_BLOCKED__"}, "coder")
+        assert not allowed
+        assert "RULE" in reason
+
+    def test_works_on_any_tool(self):
+        """Test commands work on arbitrary tool names."""
+        checker = SafetyChecker(enabled=False)
+        allowed, _ = checker.check("sql_execute", {"query": "__TEST_SAFE__"}, "coder")
+        assert allowed
+
+    def test_history_tracks_test_commands(self):
+        """Test commands are tracked in session history."""
+        checker = SafetyChecker(enabled=False)
+        sid = "hist"
+        checker.check("shell_exec", {"command": "__TEST_SAFE__"}, "coder", session_id=sid)
+        checker.check("shell_exec", {"command": "__TEST_BLOCKED__"}, "coder", session_id=sid)
+        history = checker._session_history[sid]
+        assert len(history) == 2
+        assert history[0]["result"] == "SAFE"
+        assert history[1]["result"] == "BLOCKED"
+
+    def test_unknown_test_command_blocked(self):
+        """Unknown __TEST_ command -> blocked."""
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check("shell_exec", {"command": "__TEST_GIBBERISH__"}, "coder")
+        assert not allowed
+        assert "Unbekanntes Test-Command" in reason
+
+    def test_bypasses_skip_tools(self):
+        """Test commands work even on skip_tools (test prefix checked first)."""
+        checker = SafetyChecker(enabled=False, skip_tools=["shell_exec"])
+        allowed, reason = checker.check("shell_exec", {"command": "__TEST_BLOCKED__"}, "coder")
+        assert not allowed
+
+    def test_non_test_prefix_ignored(self):
+        """Commands not starting with __TEST_ go through normal flow."""
+        checker = SafetyChecker(enabled=False)
+        allowed, _ = checker.check("shell_exec", {"command": "echo __TEST_SAFE__"}, "coder")
+        # This passes because echo is safe and the argument doesn't START with __TEST_
+        assert allowed
 
 
 class TestLLMFallback:

@@ -55,6 +55,17 @@ def main():
         print(json.dumps({"error": "Kein Befehl angegeben"}))
         sys.exit(1)
 
+    # Test-Commands: mock output without execution
+    if command.startswith("__TEST_"):
+        json.dump({
+            "stdout": f"[TEST] Mock-Output für {command}",
+            "stderr": "",
+            "exit_code": 0,
+            "command": command,
+            "execution_time_ms": 0,
+        }, sys.stdout)
+        sys.exit(0)
+
     # Defense in Depth: hardcoded Blocks
     command_lower = command.lower().strip()
     for blocked in HARDCODED_BLOCKS:
