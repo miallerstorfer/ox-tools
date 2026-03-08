@@ -1,0 +1,66 @@
+name: weather_forecast
+version: "1.1.0"
+category: weather
+description: "Multi-day weather forecast: daily min/max temperature, precipitation, wind"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    latitude:
+      type: number
+      description: "Latitude"
+      default: 48.21
+    longitude:
+      type: number
+      description: "Longitude"
+      default: 16.37
+    timezone:
+      type: string
+      description: "Timezone (IANA format)"
+      default: "Europe/Vienna"
+    days:
+      type: integer
+      description: "Number of forecast days (1-7)"
+      default: 3
+  required: []
+
+returns:
+  type: object
+  properties:
+    latitude:
+      type: number
+    longitude:
+      type: number
+    forecast:
+      type: array
+      description: "Forecast per day"
+      items:
+        type: object
+        properties:
+          date:
+            type: string
+          weather_description:
+            type: string
+          temperature_max_c:
+            type: number
+          temperature_min_c:
+            type: number
+          precipitation_sum_mm:
+            type: number
+          wind_speed_max_kmh:
+            type: number
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 15
+  max_output_bytes: 16384
+
+tags:
+  - weather
+  - forecast
+  - briefing

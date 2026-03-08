@@ -1,0 +1,51 @@
+name: write_file
+version: "1.0.0"
+category: filesystem
+description: "Schreibt Inhalt in eine Datei, optional mit Backup"
+permission_level: write
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    path:
+      type: string
+      description: "Absoluter oder relativer Pfad zur Datei"
+    content:
+      type: string
+      description: "Der zu schreibende Inhalt"
+    backup:
+      type: boolean
+      description: "Erstellt ein .bak-Backup falls die Datei existiert"
+      default: false
+    create_dirs:
+      type: boolean
+      description: "Erstellt fehlende Verzeichnisse"
+      default: false
+  required:
+    - path
+    - content
+
+returns:
+  type: object
+  properties:
+    path:
+      type: string
+    size_bytes:
+      type: integer
+    backup_path:
+      type: string
+      description: "Pfad zur Backup-Datei (falls erstellt)"
+
+execution:
+  type: shell
+  entrypoint: run.sh
+  timeout_seconds: 30
+  max_output_bytes: 1048576
+
+tags:
+  - file
+  - write
+  - create

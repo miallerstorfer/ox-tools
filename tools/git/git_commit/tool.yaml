@@ -1,0 +1,51 @@
+name: git_commit
+version: "1.0.0"
+category: git
+description: "Erstellt einen Git-Commit mit optionalem Staging"
+permission_level: write
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    repo_path:
+      type: string
+      description: "Pfad zum Git-Repository"
+      default: "."
+    message:
+      type: string
+      description: "Commit-Nachricht"
+    add_all:
+      type: boolean
+      description: "Alle geänderten Dateien stagen (git add -A)"
+      default: false
+    files:
+      type: array
+      items:
+        type: string
+      description: "Spezifische Dateien zum Stagen"
+  required:
+    - message
+
+returns:
+  type: object
+  properties:
+    commit_hash:
+      type: string
+    message:
+      type: string
+    files_committed:
+      type: integer
+
+execution:
+  type: shell
+  entrypoint: run.sh
+  timeout_seconds: 30
+  max_output_bytes: 1048576
+
+tags:
+  - git
+  - commit
+  - vcs

@@ -1,0 +1,56 @@
+name: search_files
+version: "1.0.0"
+category: filesystem
+description: "Durchsucht Dateien nach Textmustern (ripgrep-Wrapper)"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    pattern:
+      type: string
+      description: "Suchmuster (Regex)"
+    path:
+      type: string
+      description: "Verzeichnis oder Datei zum Durchsuchen"
+      default: "."
+    glob:
+      type: string
+      description: "Datei-Glob-Filter (z.B. '*.py')"
+    context_lines:
+      type: integer
+      description: "Kontextzeilen vor und nach dem Match"
+      default: 0
+    max_results:
+      type: integer
+      description: "Maximale Anzahl Ergebnisse"
+      default: 50
+    case_sensitive:
+      type: boolean
+      description: "Groß-/Kleinschreibung beachten"
+      default: true
+  required:
+    - pattern
+
+returns:
+  type: object
+  properties:
+    matches:
+      type: array
+    total_matches:
+      type: integer
+
+execution:
+  type: shell
+  entrypoint: run.sh
+  timeout_seconds: 60
+  max_output_bytes: 1048576
+
+tags:
+  - file
+  - search
+  - grep
+  - regex

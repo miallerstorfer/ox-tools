@@ -1,0 +1,44 @@
+name: system_info
+version: "1.0.0"
+category: system
+description: "Zeigt Systeminformationen: CPU, RAM, Disk, laufende AI-Prozesse"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    include_processes:
+      type: boolean
+      description: "Ollama/MLX-Prozesse auflisten"
+      default: true
+  required: []
+
+returns:
+  type: object
+  properties:
+    hostname:
+      type: string
+    os:
+      type: string
+    cpu:
+      type: object
+    memory:
+      type: object
+    disk:
+      type: object
+    ai_processes:
+      type: array
+
+execution:
+  type: shell
+  entrypoint: run.sh
+  timeout_seconds: 15
+  max_output_bytes: 1048576
+
+tags:
+  - system
+  - info
+  - monitoring

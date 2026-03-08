@@ -1,0 +1,50 @@
+name: git_diff
+version: "1.0.0"
+category: git
+description: "Zeigt Git-Diff (staged, unstaged oder zwischen Commits)"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    repo_path:
+      type: string
+      description: "Pfad zum Git-Repository"
+      default: "."
+    staged:
+      type: boolean
+      description: "Nur staged Changes (--cached)"
+      default: false
+    commit:
+      type: string
+      description: "Diff gegen einen bestimmten Commit"
+    stat:
+      type: boolean
+      description: "Nur Datei-Statistiken (--stat)"
+      default: false
+    path:
+      type: string
+      description: "Diff auf bestimmten Pfad einschränken"
+  required: []
+
+returns:
+  type: object
+  properties:
+    diff:
+      type: string
+    files_changed:
+      type: integer
+
+execution:
+  type: shell
+  entrypoint: run.sh
+  timeout_seconds: 30
+  max_output_bytes: 1048576
+
+tags:
+  - git
+  - diff
+  - vcs

@@ -1,0 +1,44 @@
+name: git_status
+version: "1.0.0"
+category: git
+description: "Zeigt den Git-Status eines Repositories (Branch, geänderte Dateien)"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    repo_path:
+      type: string
+      description: "Pfad zum Git-Repository"
+      default: "."
+    short:
+      type: boolean
+      description: "Kurzformat (--short)"
+      default: false
+  required: []
+
+returns:
+  type: object
+  properties:
+    branch:
+      type: string
+    staged:
+      type: array
+    modified:
+      type: array
+    untracked:
+      type: array
+
+execution:
+  type: shell
+  entrypoint: run.sh
+  timeout_seconds: 15
+  max_output_bytes: 1048576
+
+tags:
+  - git
+  - status
+  - vcs

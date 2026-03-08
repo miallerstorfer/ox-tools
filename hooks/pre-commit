@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+
+echo "Running pre-commit checks..."
+python3 -m pytest tests/ -x -q --tb=short --no-network
+echo "All checks passed."

@@ -1,0 +1,51 @@
+name: git_log
+version: "1.0.0"
+category: git
+description: "Zeigt Git-Log mit Format-Optionen, Limit und Author-Filter"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    repo_path:
+      type: string
+      description: "Pfad zum Git-Repository"
+      default: "."
+    limit:
+      type: integer
+      description: "Maximale Anzahl Commits"
+      default: 10
+    author:
+      type: string
+      description: "Filter nach Autor (Substring-Match)"
+    oneline:
+      type: boolean
+      description: "Einzeilige Ausgabe"
+      default: false
+    since:
+      type: string
+      description: "Commits seit Datum (z.B. '2024-01-01')"
+  required: []
+
+returns:
+  type: object
+  properties:
+    commits:
+      type: array
+    total:
+      type: integer
+
+execution:
+  type: shell
+  entrypoint: run.sh
+  timeout_seconds: 15
+  max_output_bytes: 1048576
+
+tags:
+  - git
+  - log
+  - history
+  - vcs

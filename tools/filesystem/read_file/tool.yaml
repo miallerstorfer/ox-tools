@@ -1,0 +1,49 @@
+name: read_file
+version: "1.0.0"
+category: filesystem
+description: "Liest den Inhalt einer Datei und gibt ihn als Text zurück"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    path:
+      type: string
+      description: "Absoluter oder relativer Pfad zur Datei"
+    encoding:
+      type: string
+      description: "Datei-Encoding"
+      default: "utf-8"
+    max_lines:
+      type: integer
+      description: "Maximale Anzahl Zeilen (0 = alle)"
+      default: 0
+  required:
+    - path
+
+returns:
+  type: object
+  properties:
+    content:
+      type: string
+      description: "Dateiinhalt als Text"
+    size_bytes:
+      type: integer
+    line_count:
+      type: integer
+    mime_type:
+      type: string
+
+execution:
+  type: shell
+  entrypoint: run.sh
+  timeout_seconds: 30
+  max_output_bytes: 1048576
+
+tags:
+  - file
+  - read
+  - content

@@ -1,0 +1,59 @@
+name: list_directory
+version: "1.0.0"
+category: filesystem
+description: "Listet Dateien und Verzeichnisse mit Metadaten auf"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    path:
+      type: string
+      description: "Pfad zum Verzeichnis"
+    depth:
+      type: integer
+      description: "Maximale Tiefe (1 = nur direkte Kinder)"
+      default: 1
+    pattern:
+      type: string
+      description: "Glob-Pattern zum Filtern (z.B. '*.py')"
+      default: "*"
+    include_hidden:
+      type: boolean
+      description: "Versteckte Dateien einbeziehen"
+      default: false
+  required:
+    - path
+
+returns:
+  type: object
+  properties:
+    path:
+      type: string
+    entries:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          type:
+            type: string
+          size_bytes:
+            type: integer
+    total_entries:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 30
+  max_output_bytes: 1048576
+
+tags:
+  - file
+  - directory
+  - list

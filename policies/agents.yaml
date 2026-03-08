@@ -1,0 +1,23 @@
+# Generic agent roles — customize models in your private config.
+agents:
+  reader:
+    model: "local-small"
+    permission_levels: [read]
+    visible_maturity: [stable, beta]
+  writer:
+    model: "local-medium"
+    permission_levels: [read, write]
+    visible_maturity: [stable, beta]
+  coder:
+    model: "local-large"
+    permission_levels: [read, write, execute]
+    visible_maturity: [stable, beta]
+  tester:
+    model: "local-large"
+    permission_levels: [read, execute]
+    visible_maturity: [stable, beta, experimental]
+  coordinator:
+    model: "cloud-premium"
+    permission_levels: [read, write, execute, admin]
+    visible_maturity: [stable, beta, experimental]
+    requires_approval: [admin]

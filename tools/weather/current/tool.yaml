@@ -1,0 +1,66 @@
+name: weather_current
+version: "1.1.0"
+category: weather
+description: "Current weather: temperature, wind, precipitation, humidity"
+permission_level: read
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    latitude:
+      type: number
+      description: "Latitude"
+      default: 48.21
+    longitude:
+      type: number
+      description: "Longitude"
+      default: 16.37
+    timezone:
+      type: string
+      description: "Timezone (IANA format)"
+      default: "Europe/Vienna"
+  required: []
+
+returns:
+  type: object
+  properties:
+    location:
+      type: string
+    temperature_c:
+      type: number
+      description: "Current temperature in °C"
+    apparent_temperature_c:
+      type: number
+      description: "Feels-like temperature in °C"
+    humidity_percent:
+      type: integer
+      description: "Relative humidity in %"
+    precipitation_mm:
+      type: number
+      description: "Current precipitation in mm"
+    wind_speed_kmh:
+      type: number
+      description: "Wind speed in km/h"
+    wind_direction_deg:
+      type: integer
+      description: "Wind direction in degrees"
+    weather_description:
+      type: string
+      description: "Weather description"
+    timestamp:
+      type: string
+      description: "Measurement time (ISO 8601)"
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 15
+  max_output_bytes: 4096
+
+tags:
+  - weather
+  - current
+  - briefing

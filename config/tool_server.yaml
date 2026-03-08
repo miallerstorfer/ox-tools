@@ -1,0 +1,12 @@
+server:
+  host: "127.0.0.1"
+  port: 8800
+  workers: 1
+
+# Tool paths: scanned in order.
+# Later paths override earlier ones on name collision.
+tool_paths:
+  - "./tools"
+
+# Path to agents.yaml etc.
+policies_path: "./policies"
