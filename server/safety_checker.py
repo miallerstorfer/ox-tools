@@ -347,6 +347,27 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
                 if isinstance(value, str) and ".." in value:
                     return False, f"Path traversal in '{key}': {value}"
 
+        # Git tools: Defense-in-Depth checks
+        if tool_name in ("git_status", "git_diff", "git_commit", "git_log",
+                         "git_clone", "git_branch", "git_checkout",
+                         "git_push", "git_pull"):
+            for key in ("repo_path", "target"):
+                value = arguments.get(key, "")
+                if isinstance(value, str) and ".." in value:
+                    return False, f"Path traversal in '{key}': {value}"
+
+        # git_clone: block suspicious remote URLs
+        if tool_name == "git_clone":
+            url = arguments.get("url", "")
+            if isinstance(url, str) and (".." in url or url.startswith("file://")):
+                return False, f"Suspicious clone URL: {url}"
+
+        # git_push: NEVER allow --force (defense-in-depth, tool doesn't support it either)
+        if tool_name == "git_push":
+            for value in arguments.values():
+                if isinstance(value, str) and "force" in value.lower():
+                    return False, "Force-push is not allowed"
+
         # Other tools pass deterministic check by default
         return True, ""
 

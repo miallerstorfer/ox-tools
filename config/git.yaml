@@ -1,0 +1,37 @@
+# config/git.yaml
+# Git-Konfiguration und Sicherheitsregeln
+
+# Erlaubte Verzeichnisse für Git-Operationen
+# Repos müssen innerhalb dieser Pfade liegen
+allowed_paths:
+  - "~/repos"
+  - "~/workspace"
+  - "/tmp"
+  - "/private/tmp"
+  - "/var/folders"
+
+# Erlaubte Clone-Ziele (Verzeichnisse wo geklont werden darf)
+clone_base_paths:
+  - "~/repos"
+  - "/tmp"
+  - "/private/tmp"
+  - "/var/folders"
+
+# Erlaubte Remote-Hosts für clone/push/pull
+allowed_remotes:
+  - "git.office"
+  - "github.com"
+  - "127.0.0.1"
+  - "localhost"
+
+# Geschützte Branches — kein direkter Push/Force-Push
+protected_branches:
+  - "main"
+  - "master"
+  - "production"
+
+# Maximale Diff-Größe in Zeilen (verhindert riesige Outputs)
+max_diff_lines: 1000
+
+# Maximale Log-Einträge
+max_log_entries: 50

@@ -1,0 +1,49 @@
+name: git_clone
+version: "1.0.0"
+category: git
+description: "Clones a Git repository to an allowed target directory"
+permission_level: write
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    url:
+      type: string
+      description: "Remote repository URL (HTTPS or SSH)"
+    target:
+      type: string
+      description: "Target directory for the clone"
+    branch:
+      type: string
+      description: "Branch to clone (default: remote HEAD)"
+    depth:
+      type: integer
+      description: "Shallow clone depth (0 = full clone)"
+      default: 0
+  required:
+    - url
+    - target
+
+returns:
+  type: object
+  properties:
+    path:
+      type: string
+    branch:
+      type: string
+    commit:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 120
+  max_output_bytes: 1048576
+
+tags:
+  - git
+  - clone
+  - vcs

@@ -1,0 +1,48 @@
+name: git_branch
+version: "1.0.0"
+category: git
+description: "Lists, creates, or deletes Git branches"
+permission_level: write
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    repo_path:
+      type: string
+      description: "Path to the Git repository"
+      default: "."
+    action:
+      type: string
+      description: "Action: list, create, delete"
+      default: "list"
+      enum: ["list", "create", "delete"]
+    name:
+      type: string
+      description: "Branch name (required for create/delete)"
+    all:
+      type: boolean
+      description: "Show remote branches too (for list)"
+      default: false
+  required: []
+
+returns:
+  type: object
+  properties:
+    branches:
+      type: array
+    current:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 15
+  max_output_bytes: 1048576
+
+tags:
+  - git
+  - branch
+  - vcs

@@ -8,6 +8,7 @@ def test_scan_finds_all_tools(registry: ToolRegistry):
     expected = {
         "read_file", "write_file", "list_directory", "search_files",
         "git_status", "git_diff", "git_commit", "git_log",
+        "git_clone", "git_branch", "git_checkout", "git_push", "git_pull",
         "system_info", "shell_exec", "weather_current", "weather_forecast",
         "web_fetch", "web_fetch_batch",
         "rss_read", "rss_read_opml",
@@ -43,12 +44,12 @@ def test_entrypoints_exist(registry: ToolRegistry):
 
 def test_get_tools_by_category(registry: ToolRegistry):
     assert len(registry.get_tools_by_category("filesystem")) >= 6
-    assert len(registry.get_tools_by_category("git")) >= 4
+    assert len(registry.get_tools_by_category("git")) >= 9
 
 
 def test_count_by_maturity(registry: ToolRegistry):
     counts = registry.count_by_maturity()
-    assert counts.get("stable", 0) >= 15
+    assert counts.get("stable", 0) >= 20
 
 
 def test_multi_path_override():

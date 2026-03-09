@@ -1,0 +1,49 @@
+name: git_pull
+version: "1.0.0"
+category: git
+description: "Pulls changes from a remote with remote validation"
+permission_level: write
+maturity: stable
+
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    repo_path:
+      type: string
+      description: "Path to the Git repository"
+      default: "."
+    remote:
+      type: string
+      description: "Remote name"
+      default: "origin"
+    branch:
+      type: string
+      description: "Branch to pull (default: current tracking branch)"
+    rebase:
+      type: boolean
+      description: "Use rebase instead of merge"
+      default: false
+  required: []
+
+returns:
+  type: object
+  properties:
+    remote:
+      type: string
+    branch:
+      type: string
+    files_changed:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 60
+  max_output_bytes: 1048576
+
+tags:
+  - git
+  - pull
+  - vcs
