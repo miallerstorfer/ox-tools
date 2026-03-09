@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
-echo "Running pre-commit checks..."
-python3 -m pytest tests/ -x -q --tb=short --no-network
-echo "All checks passed."
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+
+echo "Running tests before commit..."
+
+if python3 -m pytest "$REPO_DIR/tests/" "$REPO_DIR/tools/" -v --tb=short 2>&1; then
+    printf '\033[32m%s\033[0m\n' "All tests passed — committing."
+else
+    printf '\033[31m%s\033[0m\n' "Tests failed — commit aborted."
+    exit 1
+fi
