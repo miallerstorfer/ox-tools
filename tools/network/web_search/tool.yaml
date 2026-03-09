@@ -1,0 +1,66 @@
+name: web_search
+version: "1.0.0"
+category: network
+description: "Searches the web and returns structured results (title, URL, snippet). Uses local SearXNG with Brave Search fallback."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    query:
+      type: string
+      description: "Search query"
+    count:
+      type: integer
+      description: "Number of results (default: 5, max: 10)"
+      default: 5
+    language:
+      type: string
+      description: "Language code (default: from config, e.g. 'de')"
+      default: ""
+    time_range:
+      type: string
+      description: "Time filter: day, week, month, year, or empty for all"
+      default: ""
+  required:
+    - query
+
+returns:
+  type: object
+  properties:
+    query:
+      type: string
+      description: "The search query"
+    provider:
+      type: string
+      description: "Which search provider was used (searxng or brave)"
+    results:
+      type: array
+      description: "Search results"
+      items:
+        type: object
+        properties:
+          title:
+            type: string
+          url:
+            type: string
+          snippet:
+            type: string
+            description: "Text snippet/description"
+    result_count:
+      type: integer
+      description: "Number of returned results"
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 30
+  max_output_bytes: 524288
+
+tags:
+  - web
+  - search
+  - research
+  - news

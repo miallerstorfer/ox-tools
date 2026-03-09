@@ -10,7 +10,7 @@ def test_scan_finds_all_tools(registry: ToolRegistry):
         "git_status", "git_diff", "git_commit", "git_log",
         "git_clone", "git_branch", "git_checkout", "git_push", "git_pull",
         "system_info", "shell_exec", "weather_current", "weather_forecast",
-        "web_fetch", "web_fetch_batch",
+        "web_fetch", "web_fetch_batch", "web_search",
         "rss_read", "rss_read_opml",
         "move_file", "file_info",
     }
