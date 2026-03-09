@@ -12,11 +12,15 @@ With custom config:
 
 from __future__ import annotations
 
+import json
 import logging
 import subprocess
+import sys
+import threading
 import time
 from pathlib import Path
 from typing import Optional
+from urllib.request import Request, urlopen
 
 from fastapi import FastAPI, Query
 
@@ -59,6 +63,85 @@ executor = ToolExecutor(registry, permissions, safety_checker)
 
 START_TIME = time.monotonic()
 
+
+# --- Scheduler Background Thread ---
+
+def _load_scheduler_config() -> dict:
+    """Load scheduler.yaml from config directory."""
+    candidates = [
+        Path(config.policies_path).parent.parent / "config" / "scheduler.yaml",
+        Path(__file__).resolve().parent.parent / "config" / "scheduler.yaml",
+    ]
+    for path in candidates:
+        try:
+            if path.exists():
+                import yaml
+                with open(path) as f:
+                    return yaml.safe_load(f) or {}
+        except (OSError, ImportError):
+            continue
+    return {}
+
+
+def scheduler_loop(
+    check_interval: int,
+    trigger_url: str,
+    trigger_mode: str,
+    db_path: str,
+) -> None:
+    """Background thread: poll for due jobs and trigger them."""
+    # Import scheduler_db from tools — add to path if needed
+    shared_dir = Path(__file__).resolve().parent.parent / "tools" / "scheduler" / "_shared"
+    if str(shared_dir) not in sys.path:
+        sys.path.insert(0, str(shared_dir))
+
+    from scheduler_db import get_due_jobs, mark_job_completed, calculate_next_cron_run
+
+    logger.info(f"Scheduler thread started (interval={check_interval}s, mode={trigger_mode})")
+
+    while True:
+        time.sleep(check_interval)
+        try:
+            due_jobs = get_due_jobs(db_path=db_path)
+            for job in due_jobs:
+                logger.info(f"Scheduler: triggering job '{job['name']}' → {job['tool_name']}")
+                success = False
+                error = ""
+
+                if trigger_mode == "http":
+                    try:
+                        payload = json.dumps({
+                            "tool_name": job["tool_name"],
+                            "arguments": json.loads(job["arguments"]) if isinstance(job["arguments"], str) else job["arguments"],
+                            "agent": job["agent"],
+                        }).encode()
+                        req = Request(
+                            trigger_url,
+                            data=payload,
+                            headers={"Content-Type": "application/json"},
+                            method="POST",
+                        )
+                        resp = urlopen(req, timeout=30)
+                        result = json.loads(resp.read().decode())
+                        success = result.get("success", False)
+                        if not success:
+                            error = result.get("error", {})
+                            if isinstance(error, dict):
+                                error = error.get("message", str(error))
+                    except Exception as e:
+                        error = str(e)
+                        logger.warning(f"Scheduler: HTTP trigger failed for '{job['name']}': {e}")
+                elif trigger_mode == "log":
+                    logger.info(f"Scheduler [log mode]: would execute {job['tool_name']}({job['arguments']})")
+                    success = True
+
+                mark_job_completed(job["id"], success=success, error=error, db_path=db_path)
+                logger.info(f"Scheduler: job '{job['name']}' {'succeeded' if success else 'failed'}")
+
+        except Exception as e:
+            logger.error(f"Scheduler loop error: {e}")
+
+
 # --- FastAPI App ---
 
 app = FastAPI(
@@ -86,6 +169,25 @@ async def startup() -> None:
         f"Server started: {tool_count} tools from {len(tool_paths)} path(s), "
         f"{agent_count} agents"
     )
+
+    # Start scheduler background thread
+    sched_config = _load_scheduler_config()
+    if sched_config:
+        import os
+        sched_db = os.environ.get("SCHEDULER_DB_PATH", "") or sched_config.get("database_path", "./data/scheduler.db")
+        thread = threading.Thread(
+            target=scheduler_loop,
+            kwargs={
+                "check_interval": sched_config.get("check_interval_seconds", 60),
+                "trigger_url": sched_config.get("trigger_url", "http://127.0.0.1:8800/execute"),
+                "trigger_mode": sched_config.get("trigger_mode", "http"),
+                "db_path": sched_db,
+            },
+            daemon=True,
+            name="scheduler",
+        )
+        thread.start()
+        logger.info("Scheduler background thread started")
 
 
 @app.get("/tools")

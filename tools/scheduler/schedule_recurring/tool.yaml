@@ -1,0 +1,61 @@
+name: schedule_recurring
+version: "1.0.0"
+category: scheduler
+description: "Schedules a recurring tool execution using cron syntax. Examples: 'every Monday 7:00' or '0 7 * * 1'."
+permission_level: write
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    name:
+      type: string
+      description: "Human-readable name (e.g. 'Morning Briefing')"
+    tool_name:
+      type: string
+      description: "Tool to execute on each trigger"
+    arguments:
+      type: object
+      description: "Arguments for the tool"
+      default: {}
+    agent:
+      type: string
+      description: "Agent that executes"
+      default: "reader"
+    cron:
+      type: string
+      description: "Cron expression (5 fields: min hour day month weekday). Examples: '0 7 * * 1' = Monday 7:00, '0 7 * * *' = daily 7:00, '*/30 * * * *' = every 30 min"
+    timezone:
+      type: string
+      description: "Timezone"
+      default: ""
+  required:
+    - name
+    - tool_name
+    - cron
+
+returns:
+  type: object
+  properties:
+    job_id:
+      type: string
+    name:
+      type: string
+    cron:
+      type: string
+    next_run:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 4096
+
+tags:
+  - timer
+  - scheduler
+  - recurring
+  - cron
+  - briefing

@@ -1,0 +1,58 @@
+name: schedule_once
+version: "1.0.0"
+category: scheduler
+description: "Schedules a one-time tool execution at a specific time or after a delay. Examples: 'in 2 hours remind me' or 'at 2026-03-10T07:00'."
+permission_level: write
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    name:
+      type: string
+      description: "Human-readable name for this job (e.g. 'Erinnerung Zahnarzt')"
+    tool_name:
+      type: string
+      description: "Tool to execute when timer fires (e.g. 'telegram_send')"
+    arguments:
+      type: object
+      description: "Arguments to pass to the tool"
+      default: {}
+    agent:
+      type: string
+      description: "Agent that should execute the tool"
+      default: "reader"
+    run_at:
+      type: string
+      description: "When to run — ISO 8601 datetime (e.g. '2026-03-10T07:00:00') OR relative like '+2h', '+30m', '+1d'"
+    timezone:
+      type: string
+      description: "Timezone (default: from config)"
+      default: ""
+  required:
+    - name
+    - tool_name
+    - run_at
+
+returns:
+  type: object
+  properties:
+    job_id:
+      type: string
+    name:
+      type: string
+    next_run:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 4096
+
+tags:
+  - timer
+  - scheduler
+  - once
+  - reminder

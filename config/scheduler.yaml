@@ -1,0 +1,27 @@
+# config/scheduler.yaml
+# Timer / Scheduler Konfiguration
+
+# SQLite-Datenbank für die Job-Queue
+database_path: "./data/scheduler.db"
+
+# Prüf-Intervall in Sekunden (wie oft der Hintergrund-Thread schaut)
+check_interval_seconds: 60
+
+# Maximale gleichzeitig aktive Jobs
+max_active_jobs: 100
+
+# Maximale Wiederholungen bei fehlgeschlagenem Job
+max_retries: 3
+
+# Standard-Timezone
+default_timezone: "Europe/Vienna"
+
+# Erlaubte Tools die ein Schedule auslösen darf
+# Leer = alle Tools erlaubt, sonst Allowlist
+allowed_trigger_tools: []
+
+# Callback-Methode wenn ein Job fällig ist
+# "http" = HTTP-Call an den eigenen /execute Endpoint
+# "log" = Nur loggen (für Tests/Debug)
+trigger_mode: "http"
+trigger_url: "http://127.0.0.1:8800/execute"

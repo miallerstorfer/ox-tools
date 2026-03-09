@@ -1,0 +1,41 @@
+name: schedule_cancel
+version: "1.0.0"
+category: scheduler
+description: "Cancels a scheduled job by ID or name."
+permission_level: write
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    job_id:
+      type: string
+      description: "Job UUID (either job_id or name required)"
+      default: ""
+    name:
+      type: string
+      description: "Job name — cancels the first active job with this name"
+      default: ""
+  required: []
+
+returns:
+  type: object
+  properties:
+    job_id:
+      type: string
+    name:
+      type: string
+    status:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 4096
+
+tags:
+  - timer
+  - scheduler
+  - cancel

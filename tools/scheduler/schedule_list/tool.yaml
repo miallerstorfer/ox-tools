@@ -1,0 +1,39 @@
+name: schedule_list
+version: "1.0.0"
+category: scheduler
+description: "Lists all scheduled jobs with status, next run time, and run count."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    status:
+      type: string
+      description: "Filter by status: active, paused, completed, failed, cancelled, all (default: active)"
+      default: "active"
+    limit:
+      type: integer
+      description: "Max results (default: 20)"
+      default: 20
+  required: []
+
+returns:
+  type: object
+  properties:
+    jobs:
+      type: array
+    total:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 65536
+
+tags:
+  - timer
+  - scheduler
+  - list
