@@ -1,0 +1,70 @@
+name: rss_read
+version: "1.0.0"
+category: network
+description: "Reads an RSS/Atom feed and returns the latest entries with title, URL, publish date, and summary."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    url:
+      type: string
+      description: "Feed URL (RSS or Atom)"
+    count:
+      type: integer
+      description: "Number of entries to return (default: 10, max: 50)"
+      default: 10
+    since:
+      type: string
+      description: "Only return entries after this datetime (ISO 8601, e.g. '2026-02-23T00:00:00'). Empty = all entries."
+      default: ""
+  required:
+    - url
+
+returns:
+  type: object
+  properties:
+    feed_title:
+      type: string
+      description: "Title of the feed"
+    feed_url:
+      type: string
+      description: "URL of the feed"
+    entries:
+      type: array
+      description: "Feed entries"
+      items:
+        type: object
+        properties:
+          title:
+            type: string
+          url:
+            type: string
+          published:
+            type: string
+            description: "Publish date (ISO 8601 if parseable)"
+          summary:
+            type: string
+            description: "Summary/description from feed (HTML stripped)"
+    entry_count:
+      type: integer
+      description: "Number of returned entries"
+    total_entries:
+      type: integer
+      description: "Total entries in feed before filtering"
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 30
+  max_output_bytes: 1048576
+
+tags:
+  - rss
+  - feed
+  - atom
+  - news
+  - research
+  - briefing

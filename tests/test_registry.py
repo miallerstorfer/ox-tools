@@ -10,6 +10,7 @@ def test_scan_finds_all_tools(registry: ToolRegistry):
         "git_status", "git_diff", "git_commit", "git_log",
         "system_info", "shell_exec", "weather_current", "weather_forecast",
         "web_fetch", "web_fetch_batch",
+        "rss_read", "rss_read_opml",
     }
     loaded = set(registry.tools.keys())
     for name in expected:
@@ -46,7 +47,7 @@ def test_get_tools_by_category(registry: ToolRegistry):
 
 def test_count_by_maturity(registry: ToolRegistry):
     counts = registry.count_by_maturity()
-    assert counts.get("stable", 0) >= 11
+    assert counts.get("stable", 0) >= 13
 
 
 def test_multi_path_override():

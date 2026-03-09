@@ -1,0 +1,61 @@
+name: rss_read_opml
+version: "1.0.0"
+category: network
+description: "Reads all feeds from an OPML file and returns entries from each feed. Supports filtering by date."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    opml_path:
+      type: string
+      description: "Path to OPML file"
+    count_per_feed:
+      type: integer
+      description: "Entries per feed (default: 5, max: 20)"
+      default: 5
+    since:
+      type: string
+      description: "Only entries after this datetime (ISO 8601). Empty = all."
+      default: ""
+  required:
+    - opml_path
+
+returns:
+  type: object
+  properties:
+    feeds:
+      type: array
+      description: "Results per feed"
+      items:
+        type: object
+        properties:
+          feed_title:
+            type: string
+          feed_url:
+            type: string
+          entries:
+            type: array
+          entry_count:
+            type: integer
+    total_feeds:
+      type: integer
+    total_entries:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 120
+  max_output_bytes: 5242880
+
+tags:
+  - rss
+  - opml
+  - feed
+  - batch
+  - news
+  - research
+  - briefing
