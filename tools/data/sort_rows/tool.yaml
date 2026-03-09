@@ -1,0 +1,50 @@
+name: sort_rows
+version: "1.0.0"
+category: data
+description: "Sorts rows by one or more columns. Supports ascending/descending and numeric/string sorting."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    data:
+      type: array
+      description: "Array of dicts (rows)"
+    sort_by:
+      type: array
+      description: "Sort criteria"
+      items:
+        type: object
+        properties:
+          column:
+            type: string
+          order:
+            type: string
+            description: "asc or desc (default: asc)"
+          numeric:
+            type: boolean
+            description: "Sort as numbers instead of strings (default: false)"
+  required:
+    - data
+    - sort_by
+
+returns:
+  type: object
+  properties:
+    rows:
+      type: array
+    row_count:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 5242880
+
+tags:
+  - sort
+  - data
+  - tabular

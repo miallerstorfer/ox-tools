@@ -1,0 +1,62 @@
+name: parse_csv
+version: "1.0.0"
+category: data
+description: "Parses a CSV/TSV file or string. Auto-detects delimiter and encoding. Returns structured rows with column names."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    source:
+      type: string
+      description: "File path OR CSV string"
+    delimiter:
+      type: string
+      description: "Column delimiter (auto-detect if empty). Common: ',' ';' '\\t'"
+      default: ""
+    has_header:
+      type: boolean
+      description: "First row is header (default: true)"
+      default: true
+    encoding:
+      type: string
+      description: "File encoding (default: auto-detect, tries utf-8, latin-1, cp1252)"
+      default: ""
+    max_rows:
+      type: integer
+      description: "Maximum rows to return (0 = all, default: 1000)"
+      default: 1000
+  required:
+    - source
+
+returns:
+  type: object
+  properties:
+    columns:
+      type: array
+    rows:
+      type: array
+    row_count:
+      type: integer
+    column_count:
+      type: integer
+    delimiter_detected:
+      type: string
+    source_type:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 15
+  max_output_bytes: 5242880
+
+tags:
+  - csv
+  - tsv
+  - parse
+  - data
+  - tabular
+  - finance

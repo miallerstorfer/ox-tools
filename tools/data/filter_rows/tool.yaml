@@ -1,0 +1,52 @@
+name: filter_rows
+version: "1.0.0"
+category: data
+description: "Filters rows from structured data by column conditions. Supports: eq, neq, contains, gt, lt, gte, lte, in, is_empty, is_not_empty."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    data:
+      type: array
+      description: "Array of dicts (rows) — typically output from parse_csv or parse_json"
+    filters:
+      type: array
+      description: "Array of filter conditions"
+      items:
+        type: object
+        properties:
+          column:
+            type: string
+          operator:
+            type: string
+            description: "eq, neq, contains, gt, lt, gte, lte, in, is_empty, is_not_empty"
+          value:
+            description: "Comparison value"
+  required:
+    - data
+    - filters
+
+returns:
+  type: object
+  properties:
+    rows:
+      type: array
+    matched:
+      type: integer
+    total:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 5242880
+
+tags:
+  - filter
+  - data
+  - query
+  - tabular

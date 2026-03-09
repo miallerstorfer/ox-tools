@@ -1,0 +1,58 @@
+name: aggregate
+version: "1.0.0"
+category: data
+description: "Aggregates rows by a group column. Supports: sum, avg, min, max, count, distinct. Essential for portfolio analysis (sum by sector, avg return by region)."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    data:
+      type: array
+      description: "Array of dicts (rows)"
+    group_by:
+      type: string
+      description: "Column to group by (e.g. 'sector', 'region')"
+    aggregations:
+      type: array
+      description: "Aggregation operations"
+      items:
+        type: object
+        properties:
+          column:
+            type: string
+            description: "Column to aggregate"
+          function:
+            type: string
+            description: "sum, avg, min, max, count, distinct"
+          alias:
+            type: string
+            description: "Output column name (optional)"
+  required:
+    - data
+    - group_by
+    - aggregations
+
+returns:
+  type: object
+  properties:
+    groups:
+      type: array
+    group_count:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 5242880
+
+tags:
+  - aggregate
+  - group
+  - data
+  - tabular
+  - finance
+  - portfolio

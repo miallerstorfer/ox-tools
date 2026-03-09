@@ -1,0 +1,48 @@
+name: parse_json
+version: "1.0.0"
+category: data
+description: "Parses a JSON file or string. Returns structured data with schema info (keys, types, array length). Supports JSONPath-like extraction."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    source:
+      type: string
+      description: "File path OR JSON string. Paths are validated against filesystem allowlist."
+    extract:
+      type: string
+      description: "Dot-notation path to extract (e.g. 'data.results', 'items[0].name'). Empty = return full document."
+      default: ""
+    pretty:
+      type: boolean
+      description: "Pretty-print output (default: false)"
+      default: false
+  required:
+    - source
+
+returns:
+  type: object
+  properties:
+    data:
+      description: "Parsed JSON data (or extracted subset)"
+    schema:
+      type: object
+    source_type:
+      type: string
+    size_bytes:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 15
+  max_output_bytes: 5242880
+
+tags:
+  - json
+  - parse
+  - data
+  - structured
