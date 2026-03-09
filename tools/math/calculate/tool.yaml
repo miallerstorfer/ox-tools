@@ -1,0 +1,42 @@
+name: calculate
+version: "1.0.0"
+category: math
+description: "Evaluates a mathematical expression and returns the exact result. Supports +, -, *, /, **, %, parentheses, and math functions (sqrt, abs, round, min, max, ceil, floor, log, log10). Uses Decimal for financial precision."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    expression:
+      type: string
+      description: "Mathematical expression (e.g. '47.3 * 0.82', 'sqrt(144)', '(100 + 15) / 3')"
+    precision:
+      type: integer
+      description: "Decimal places in result (default: 10, max: 20)"
+      default: 10
+  required:
+    - expression
+
+returns:
+  type: object
+  properties:
+    expression:
+      type: string
+    result:
+      type: string
+    numeric:
+      type: number
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 5
+  max_output_bytes: 4096
+
+tags:
+  - math
+  - calculate
+  - arithmetic
+  - finance

@@ -1,0 +1,51 @@
+name: percentage
+version: "1.0.0"
+category: math
+description: "Percentage calculations: percentage of a value, percentage change, add/subtract percentage, what percentage is X of Y."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    operation:
+      type: string
+      description: "Operation: 'of' (X% of Y), 'change' (from X to Y = ?%), 'add' (X + Y%), 'subtract' (X - Y%), 'ratio' (X is ?% of Y)"
+    value:
+      type: number
+      description: "Primary value"
+    percent:
+      type: number
+      description: "Percentage value (for of/add/subtract operations)"
+      default: 0
+    value2:
+      type: number
+      description: "Secondary value (for change/ratio operations)"
+      default: 0
+    precision:
+      type: integer
+      description: "Decimal places (default: 4)"
+      default: 4
+  required:
+    - operation
+    - value
+
+returns:
+  type: object
+  properties:
+    result:
+      type: number
+    description:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 5
+  max_output_bytes: 4096
+
+tags:
+  - math
+  - percentage
+  - finance

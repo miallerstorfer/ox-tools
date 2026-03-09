@@ -1,0 +1,52 @@
+name: weighted_average
+version: "1.0.0"
+category: math
+description: "Calculates weighted average. Essential for portfolio analysis (weighted returns, sector weights, etc.)."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    values:
+      type: array
+      items:
+        type: number
+      description: "Values to average"
+    weights:
+      type: array
+      items:
+        type: number
+      description: "Weights for each value (must be same length as values)"
+    normalize:
+      type: boolean
+      description: "Normalize weights to sum to 1 (default: true)"
+      default: true
+    precision:
+      type: integer
+      description: "Decimal places (default: 4)"
+      default: 4
+  required:
+    - values
+    - weights
+
+returns:
+  type: object
+  properties:
+    weighted_average:
+      type: number
+    contributions:
+      type: array
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 5
+  max_output_bytes: 4096
+
+tags:
+  - math
+  - weighted_average
+  - finance
+  - portfolio

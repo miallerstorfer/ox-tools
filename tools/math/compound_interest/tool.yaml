@@ -1,0 +1,63 @@
+name: compound_interest
+version: "1.0.0"
+category: math
+description: "Calculates compound interest and future value. Essential for investment projections and DCA analysis."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    principal:
+      type: number
+      description: "Initial investment (e.g. 10000)"
+    rate:
+      type: number
+      description: "Annual interest rate in percent (e.g. 7.5 for 7.5%)"
+    years:
+      type: number
+      description: "Investment period in years"
+    compounds_per_year:
+      type: integer
+      description: "Compounding frequency: 1=annual, 4=quarterly, 12=monthly, 365=daily"
+      default: 1
+    monthly_contribution:
+      type: number
+      description: "Additional monthly investment (DCA, default: 0)"
+      default: 0
+    precision:
+      type: integer
+      description: "Decimal places (default: 2)"
+      default: 2
+  required:
+    - principal
+    - rate
+    - years
+
+returns:
+  type: object
+  properties:
+    principal:
+      type: number
+    future_value:
+      type: number
+    total_contributions:
+      type: number
+    total_interest:
+      type: number
+    year_by_year:
+      type: array
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 5
+  max_output_bytes: 8192
+
+tags:
+  - math
+  - compound_interest
+  - finance
+  - investment
+  - dca
