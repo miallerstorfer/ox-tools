@@ -1,0 +1,49 @@
+name: describe_image
+version: "1.0.0"
+category: vision
+description: "Describes an image using a local vision model. Returns a text description of what the image shows. For charts, screenshots, photos."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    path:
+      type: string
+      description: "Path to image file"
+    focus:
+      type: string
+      description: "What to focus on: 'general' (default), 'chart' (data/trends), 'document' (structure/content), 'photo' (scene/objects)"
+      default: "general"
+    language:
+      type: string
+      description: "Response language (default: 'German')"
+      default: "German"
+  required:
+    - path
+
+returns:
+  type: object
+  properties:
+    path:
+      type: string
+    description:
+      type: string
+    focus:
+      type: string
+    model:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 120
+  max_output_bytes: 131072
+
+tags:
+  - vision
+  - image
+  - describe
+  - chart
+  - screenshot

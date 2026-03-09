@@ -19,6 +19,7 @@ def test_scan_finds_all_tools(registry: ToolRegistry):
         "pdf_extract_text", "pdf_extract_tables", "pdf_metadata",
         "parse_json", "parse_csv", "filter_rows", "sort_rows", "aggregate",
         "http_get", "http_post",
+        "ocr_extract", "describe_image",
     }
     loaded = set(registry.tools.keys())
     for name in expected:

@@ -1,0 +1,57 @@
+name: ocr_extract
+version: "1.0.0"
+category: vision
+description: "Extracts text from an image using a local vision model (OCR). For scanned documents, receipts, invoices, screenshots. No cloud service."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    path:
+      type: string
+      description: "Path to image file"
+    language:
+      type: string
+      description: "Language hint for better recognition (default: from config)"
+      default: ""
+    format:
+      type: string
+      description: "Output format: 'text' (plain text), 'structured' (try to preserve layout/tables)"
+      default: "text"
+  required:
+    - path
+
+returns:
+  type: object
+  properties:
+    path:
+      type: string
+    text:
+      type: string
+      description: "Extracted text"
+    language:
+      type: string
+    format:
+      type: string
+    word_count:
+      type: integer
+    model:
+      type: string
+      description: "Vision model used"
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 120
+  max_output_bytes: 1048576
+
+tags:
+  - ocr
+  - vision
+  - image
+  - text
+  - invoice
+  - receipt
+  - scan

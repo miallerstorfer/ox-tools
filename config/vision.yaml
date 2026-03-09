@@ -1,0 +1,37 @@
+# OCR / Vision Konfiguration
+
+# Vision-Modell API (OpenAI-kompatibel)
+# Wird über Env-Var überschreibbar: VISION_MODEL_URL, VISION_MODEL_NAME
+model:
+  url: "http://127.0.0.1:11434/v1/chat/completions"
+  name: "qwen3-vl:30b-a3b"
+  timeout_seconds: 60
+
+# Bildverarbeitung
+image:
+  # Maximale Dateigröße in Bytes (vor Base64-Encoding)
+  max_file_bytes: 10485760    # 10 MB
+  # Erlaubte Formate
+  allowed_formats:
+    - ".jpg"
+    - ".jpeg"
+    - ".png"
+    - ".gif"
+    - ".webp"
+    - ".bmp"
+    - ".tiff"
+    - ".tif"
+  # Bild verkleinern wenn größer als max_dimension (Pixel)
+  # 0 = kein Resizing (das Modell macht das selbst)
+  max_dimension: 0
+
+# OCR-spezifisch
+ocr:
+  # Sprachen-Hint für bessere Erkennung
+  default_language: "German and English"
+  # Max Output-Tokens für OCR
+  max_tokens: 4096
+
+# Describe-spezifisch
+describe:
+  max_tokens: 1024
