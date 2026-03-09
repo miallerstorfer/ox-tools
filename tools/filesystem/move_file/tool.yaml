@@ -1,0 +1,42 @@
+name: move_file
+version: "1.0.0"
+category: filesystem
+description: "Moves or renames a file within allowed directories. Both source and destination must be in the allowlist."
+permission_level: write
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    source:
+      type: string
+      description: "Source file path"
+    destination:
+      type: string
+      description: "Destination file path"
+  required:
+    - source
+    - destination
+
+returns:
+  type: object
+  properties:
+    source:
+      type: string
+    destination:
+      type: string
+    success:
+      type: boolean
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 30
+  max_output_bytes: 4096
+
+tags:
+  - file
+  - move
+  - rename
+  - filesystem

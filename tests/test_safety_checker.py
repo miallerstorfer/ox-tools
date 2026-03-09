@@ -114,6 +114,47 @@ class TestDeterministicRules:
         assert allowed
 
 
+class TestFilesystemPathTraversal:
+    """Defense-in-depth: path traversal blocked in safety checker."""
+
+    def test_read_file_traversal_blocked(self, checker):
+        allowed, reason = checker.check("read_file", {"path": "../../etc/passwd"}, "reader")
+        assert not allowed
+        assert "traversal" in reason.lower()
+
+    def test_write_file_traversal_blocked(self, checker):
+        allowed, reason = checker.check("write_file", {"path": "../../../tmp/evil"}, "coder")
+        assert not allowed
+
+    def test_list_directory_traversal_blocked(self, checker):
+        allowed, reason = checker.check("list_directory", {"path": "../../etc"}, "reader")
+        assert not allowed
+
+    def test_move_file_source_traversal_blocked(self, checker):
+        allowed, reason = checker.check("move_file", {"source": "../../etc/passwd", "destination": "/tmp/x"}, "coder")
+        assert not allowed
+
+    def test_move_file_destination_traversal_blocked(self, checker):
+        allowed, reason = checker.check("move_file", {"source": "/tmp/x", "destination": "../../etc/evil"}, "coder")
+        assert not allowed
+
+    def test_file_info_traversal_blocked(self, checker):
+        allowed, reason = checker.check("file_info", {"path": "../../../etc/shadow"}, "reader")
+        assert not allowed
+
+    def test_search_files_traversal_blocked(self, checker):
+        allowed, reason = checker.check("search_files", {"pattern": "root", "path": "../../etc"}, "reader")
+        assert not allowed
+
+    def test_normal_path_allowed(self, checker):
+        allowed, _ = checker.check("read_file", {"path": "/tmp/test.txt"}, "reader")
+        assert allowed
+
+    def test_relative_path_no_traversal_allowed(self, checker):
+        allowed, _ = checker.check("read_file", {"path": "subdir/file.txt"}, "reader")
+        assert allowed
+
+
 class TestSessionTracking:
     """Tests for session history tracking."""
 

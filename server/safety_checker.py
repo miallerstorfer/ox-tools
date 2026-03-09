@@ -339,6 +339,14 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
         if tool_name == "shell_exec":
             return self._check_shell_exec(arguments)
 
+        # Filesystem tools: Defense-in-Depth path traversal check
+        if tool_name in ("read_file", "write_file", "list_directory",
+                         "search_files", "move_file", "file_info"):
+            for key in ("path", "source", "destination"):
+                value = arguments.get(key, "")
+                if isinstance(value, str) and ".." in value:
+                    return False, f"Path traversal in '{key}': {value}"
+
         # Other tools pass deterministic check by default
         return True, ""
 

@@ -1,23 +1,38 @@
 #!/usr/bin/env python3
-"""Listet Dateien und Verzeichnisse mit Metadaten."""
+"""list_directory — Lists files and directories with metadata and path sandbox validation."""
 
 import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent.parent / "_shared"))
+from path_validator import validate_path, SHOW_HIDDEN
+
 input_data = json.load(sys.stdin)
 
-dir_path = Path(input_data["path"])
+dir_path_str = input_data.get("path", "").strip()
 depth = input_data.get("depth", 1)
 pattern = input_data.get("pattern", "*")
-include_hidden = input_data.get("include_hidden", False)
+include_hidden = input_data.get("include_hidden", SHOW_HIDDEN)
+
+if not dir_path_str:
+    print("No path provided", file=sys.stderr)
+    sys.exit(1)
+
+# Validate path
+allowed, canonical, error = validate_path(dir_path_str)
+if not allowed:
+    print(error, file=sys.stderr)
+    sys.exit(1)
+
+dir_path = Path(canonical)
 
 if not dir_path.exists():
-    print(f"Verzeichnis nicht gefunden: {dir_path}", file=sys.stderr)
+    print(f"Verzeichnis nicht gefunden: {dir_path_str}", file=sys.stderr)
     sys.exit(1)
 
 if not dir_path.is_dir():
-    print(f"Kein Verzeichnis: {dir_path}", file=sys.stderr)
+    print(f"Kein Verzeichnis: {dir_path_str}", file=sys.stderr)
     sys.exit(1)
 
 entries = []

@@ -38,8 +38,8 @@ returns:
       type: string
 
 execution:
-  type: shell
-  entrypoint: run.sh
+  type: python
+  entrypoint: run.py
   timeout_seconds: 30
   max_output_bytes: 1048576
 

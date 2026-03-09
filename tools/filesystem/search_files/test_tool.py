@@ -1,54 +1,72 @@
-"""Tests für search_files Tool."""
+"""Tests for search_files tool with path sandbox validation."""
 
+import json
+import os
 import shutil
-import tempfile
+import subprocess
 from pathlib import Path
 
 import pytest
 
-from server.executor import ToolExecutor
-from server.permissions import PermissionManager
-from server.registry import ToolRegistry
-from server.schemas import ExecRequest
+TOOL_DIR = Path(__file__).parent
+RUN_SCRIPT = TOOL_DIR / "run.py"
 
-# ripgrep muss installiert sein (brew install ripgrep)
 HAS_RG = shutil.which("rg") is not None
 
 
-def _setup() -> ToolExecutor:
-    registry = ToolRegistry()
-    registry.scan()
-    perms = PermissionManager()
-    perms.load()
-    return ToolExecutor(registry, perms)
+def run_tool(arguments: dict, env_override: dict = None) -> subprocess.CompletedProcess:
+    env = {**os.environ}
+    if env_override:
+        env.update(env_override)
+    return subprocess.run(
+        ["python3", str(RUN_SCRIPT)],
+        input=json.dumps(arguments),
+        capture_output=True, text=True, timeout=30,
+        env=env,
+    )
 
 
-@pytest.mark.skipif(not HAS_RG, reason="ripgrep (rg) nicht installiert")
-def test_search_files_basic():
-    executor = _setup()
-    with tempfile.TemporaryDirectory() as tmpdir:
-        Path(f"{tmpdir}/test.py").write_text("def hello_world():\n    print('hello')\n")
-        Path(f"{tmpdir}/other.txt").write_text("nothing here\n")
-
-        result = executor.execute(ExecRequest(
-            tool_name="search_files",
-            arguments={"pattern": "hello", "path": tmpdir},
-            agent="reader",
-        ))
-        assert result.success
-        assert result.result["total_matches"] > 0
+def _sandbox_config(sandbox):
+    config_dir = sandbox / "_config"
+    config_dir.mkdir(exist_ok=True)
+    (config_dir / "filesystem.yaml").write_text(
+        f"allowed_paths:\n  - \"{sandbox}\"\nshow_hidden: false\n"
+    )
+    dummy = config_dir / "tool_server.yaml"
+    dummy.write_text("server:\n  port: 8800\n")
+    return {"TOOL_SERVER_CONFIG": str(dummy)}
 
 
-@pytest.mark.skipif(not HAS_RG, reason="ripgrep (rg) nicht installiert")
-def test_search_files_no_match():
-    executor = _setup()
-    with tempfile.TemporaryDirectory() as tmpdir:
-        Path(f"{tmpdir}/test.txt").write_text("nothing to see\n")
+@pytest.fixture
+def sandbox(tmp_path):
+    (tmp_path / "test.py").write_text("def hello_world():\n    print('hello')\n")
+    (tmp_path / "other.txt").write_text("nothing here\n")
+    return tmp_path
 
-        result = executor.execute(ExecRequest(
-            tool_name="search_files",
-            arguments={"pattern": "xyz_not_found_123", "path": tmpdir},
-            agent="reader",
-        ))
-        assert result.success
-        assert result.result["total_matches"] == 0
+
+@pytest.mark.skipif(not HAS_RG, reason="ripgrep (rg) not installed")
+class TestSearchFiles:
+
+    def test_search_basic(self, sandbox):
+        env = _sandbox_config(sandbox)
+        r = run_tool({"pattern": "hello", "path": str(sandbox)}, env_override=env)
+        assert r.returncode == 0
+        data = json.loads(r.stdout)
+        assert data["total_matches"] > 0
+
+    def test_search_no_match(self, sandbox):
+        env = _sandbox_config(sandbox)
+        r = run_tool({"pattern": "xyz_not_found_123", "path": str(sandbox)}, env_override=env)
+        assert r.returncode == 0
+        data = json.loads(r.stdout)
+        assert data["total_matches"] == 0
+
+    def test_path_traversal_blocked(self, sandbox):
+        env = _sandbox_config(sandbox)
+        r = run_tool({"pattern": "root", "path": str(sandbox / "../../etc")}, env_override=env)
+        assert r.returncode != 0
+
+    def test_outside_allowlist_blocked(self, sandbox):
+        env = _sandbox_config(sandbox)
+        r = run_tool({"pattern": "root", "path": "/etc"}, env_override=env)
+        assert r.returncode != 0

@@ -1,0 +1,31 @@
+# config/filesystem.yaml
+# Filesystem-Sandbox-Konfiguration
+
+# Erlaubte Basispfade — JEDER Zugriff muss innerhalb eines dieser Pfade liegen.
+# Pfade werden canonical aufgelöst (symlinks, .., etc.)
+# Leere Liste = KEIN Zugriff (Fail-Safe)
+allowed_paths:
+  - "~/workspace"
+  - "~/repos"
+  - "/tmp"
+  - "/private/tmp"        # macOS: /tmp → /private/tmp
+  - "/var/folders"        # macOS: tempfile default location
+
+# Maximale Dateigröße für Read-Operationen (Bytes)
+max_read_bytes: 10485760      # 10 MB
+
+# Maximale Dateigröße für Write-Operationen (Bytes)
+max_write_bytes: 5242880      # 5 MB
+
+# Datei-Endungen die NICHT gelesen werden dürfen (Binär-Schutz)
+blocked_extensions:
+  - .exe
+  - .dmg
+  - .pkg
+  - .app
+  - .dylib
+  - .so
+  - .dll
+
+# Versteckte Dateien/Verzeichnisse zeigen?
+show_hidden: false

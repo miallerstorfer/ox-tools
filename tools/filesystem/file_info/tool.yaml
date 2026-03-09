@@ -1,0 +1,53 @@
+name: file_info
+version: "1.0.0"
+category: filesystem
+description: "Returns metadata for a file or directory: size, dates, type, permissions."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    path:
+      type: string
+      description: "Path to file or directory"
+  required:
+    - path
+
+returns:
+  type: object
+  properties:
+    path:
+      type: string
+    exists:
+      type: boolean
+    type:
+      type: string
+      description: "file, directory, symlink, or unknown"
+    size_bytes:
+      type: integer
+    created:
+      type: string
+      description: "Creation date (ISO 8601)"
+    modified:
+      type: string
+      description: "Last modified date (ISO 8601)"
+    permissions:
+      type: string
+      description: "Unix permissions (e.g. '644')"
+    mime_type:
+      type: string
+      description: "MIME type guess based on extension"
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 4096
+
+tags:
+  - file
+  - info
+  - metadata
+  - filesystem
