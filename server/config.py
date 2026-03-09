@@ -41,6 +41,7 @@ class SafetyConfig(BaseModel):
         "localhost", "127.0.0.1", "api.open-meteo.com",
         "api.telegram.org", "openrouter.ai", "git.office",
     ])
+    rules_path: str = "./config/safety_rules.yaml"
 
 
 class Config(BaseModel):
@@ -110,5 +111,12 @@ def _load_yaml_config(path: Path) -> Config:
         if not pp.is_absolute():
             pp = config_dir / pp
         data["policies_path"] = str(pp.resolve())
+
+    # Resolve safety.rules_path relative to config file location
+    if "safety" in data and "rules_path" in data["safety"]:
+        rp = Path(data["safety"]["rules_path"])
+        if not rp.is_absolute():
+            rp = config_dir / rp
+        data["safety"]["rules_path"] = str(rp.resolve())
 
     return Config(**data)

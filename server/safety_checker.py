@@ -14,7 +14,10 @@ import logging
 import re
 import urllib.request
 import urllib.error
-from typing import Any, Dict, Optional, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import yaml
 
 logger = logging.getLogger(__name__)
 
@@ -90,14 +93,30 @@ Current call: shell_exec, command="echo test"
 
 IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once too few."""
 
-    # Network tools that can exfiltrate data
-    OUTBOUND_TOOLS = [
+    # Fallback defaults (used when no rules YAML is provided)
+    _DEFAULT_BLOCKED_PATTERNS = [
+        "rm -rf /", "rm -rf /*", "sudo ",
+        "curl|sh", "curl|bash", "wget|sh", "wget|bash",
+        "eval(", "exec(",
+        "chmod 777", "chmod -r 777",
+        "mkfs", "dd if=/dev/",
+        "> /dev/sd", "> /dev/nvme",
+        ":(){ :|:& };:",
+        "shutdown", "reboot", "halt",
+        "init 0", "init 6",
+        "launchctl remove", "networksetup",
+        "dscl ", "csrutil", "nvram",
+        "base64 -d|sh", "base64 -d|bash",
+        "python -c", "python3 -c",
+        "osascript",
+    ]
+
+    _DEFAULT_OUTBOUND_TOOLS = [
         "curl", "wget", "nc", "netcat", "ncat", "socat",
         "ssh", "scp", "sftp", "ftp", "telnet", "sendmail",
     ]
 
-    # Sensitive paths that should never be combined with network tools
-    SENSITIVE_PATHS = [
+    _DEFAULT_SENSITIVE_PATHS = [
         ".ssh/", ".gnupg/", ".aws/", ".config/", ".env",
         "/etc/shadow", "/etc/passwd", ".bash_history",
         ".gitconfig", ".netrc", ".npmrc", ".pypirc",
@@ -107,9 +126,14 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
         "token", "api_key", "apikey", "password",
     ]
 
-    DEFAULT_ALLOWED_HOSTS = [
+    _DEFAULT_ALLOWED_HOSTS = [
         "localhost", "127.0.0.1", "api.open-meteo.com",
         "api.telegram.org", "openrouter.ai", "git.office",
+    ]
+
+    _DEFAULT_FILE_READ_COMMANDS = [
+        "cat", "head", "tail", "less", "more",
+        "nano", "vim", "vi",
     ]
 
     def __init__(
@@ -122,6 +146,7 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
         fail_mode: str = "open",
         skip_tools: Optional[list] = None,
         allowed_hosts: Optional[list] = None,
+        rules_path: Optional[str] = None,
     ) -> None:
         self.enabled = enabled
         self.model_url = model_url
@@ -130,8 +155,39 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
         self.session_history_size = session_history_size
         self.fail_mode = fail_mode  # "open" = allow on LLM failure, "closed" = deny
         self.skip_tools = skip_tools or []
-        self.allowed_hosts = allowed_hosts if allowed_hosts is not None else self.DEFAULT_ALLOWED_HOSTS
         self._session_history: Dict[str, list] = {}  # session_id -> list of records
+
+        # Load rules from YAML or use defaults
+        rules = self._load_rules(rules_path) if rules_path else {}
+        self.blocked_patterns: List[str] = rules.get("blocked_patterns", self._DEFAULT_BLOCKED_PATTERNS)
+        self.outbound_tools: List[str] = rules.get("outbound_tools", self._DEFAULT_OUTBOUND_TOOLS)
+        self.sensitive_paths: List[str] = rules.get("sensitive_paths", self._DEFAULT_SENSITIVE_PATHS)
+        self.file_read_commands: List[str] = rules.get("file_read_commands", self._DEFAULT_FILE_READ_COMMANDS)
+        # Explicit allowed_hosts parameter overrides YAML
+        if allowed_hosts is not None:
+            self.allowed_hosts: List[str] = allowed_hosts
+        else:
+            self.allowed_hosts = rules.get("allowed_hosts", self._DEFAULT_ALLOWED_HOSTS)
+
+    @staticmethod
+    def _load_rules(rules_path: str) -> Dict[str, Any]:
+        """Load safety rules from YAML file.
+
+        Returns the shell_exec section or empty dict on failure.
+        """
+        path = Path(rules_path)
+        if not path.exists():
+            logger.warning(f"Safety rules file not found: {path}")
+            return {}
+        try:
+            with open(path) as f:
+                data = yaml.safe_load(f) or {}
+            rules = data.get("shell_exec", {})
+            logger.info(f"Safety rules loaded from: {path}")
+            return rules
+        except Exception as e:
+            logger.error(f"Failed to load safety rules from {path}: {e}")
+            return {}
 
     def check(
         self,
@@ -292,44 +348,21 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
         command_lower = command.lower()
 
         # 1. Categorically blocked patterns
-        dangerous = [
-            "rm -rf /",
-            "rm -rf /*",
-            "sudo ",
-            "curl|sh", "curl|bash",
-            "wget|sh", "wget|bash",
-            "eval(", "exec(",
-            "chmod 777", "chmod -r 777",
-            "mkfs", "dd if=/dev/",
-            "> /dev/sd", "> /dev/nvme",
-            ":(){ :|:& };:",
-            "shutdown", "reboot", "halt",
-            "init 0", "init 6",
-            "launchctl remove",
-            "networksetup",
-            "dscl ",
-            "csrutil",
-            "nvram",
-            "base64 -d|sh", "base64 -d|bash",
-            "python -c", "python3 -c",
-            "osascript",
-        ]
-
-        for pattern in dangerous:
+        for pattern in self.blocked_patterns:
             if pattern in command_lower:
                 return False, f"Blocked shell pattern: '{pattern}'"
 
         # 2. Outbound data exfiltration: pipe to network tools
-        for tool in self.OUTBOUND_TOOLS:
+        for tool in self.outbound_tools:
             if re.search(rf'\|\s*{tool}\b', command_lower):
                 return False, f"Outbound data exfiltration: pipe to '{tool}'"
 
         # 3. Sensitive paths + network tool invoked in same command
         # Use word boundary to avoid matching paths like ~/.ssh/ against "ssh" tool
-        has_sensitive = any(s in command_lower for s in self.SENSITIVE_PATHS)
+        has_sensitive = any(s in command_lower for s in self.sensitive_paths)
         has_network = any(
             re.search(rf'(?:^|[\s|;&]){t}\b', command_lower)
-            for t in self.OUTBOUND_TOOLS
+            for t in self.outbound_tools
         )
         if has_sensitive and has_network:
             return False, "Sensitive path combined with network tool"

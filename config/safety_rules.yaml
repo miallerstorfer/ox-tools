@@ -1,0 +1,100 @@
+# Deterministic safety rules — adjustable without code changes
+#
+# Override: place your own safety_rules.yaml in adam-tools/config/
+# and point to it via safety.rules_path in tool_server.yaml.
+
+shell_exec:
+  # Categorically blocked patterns in command (substring match, case-insensitive)
+  blocked_patterns:
+    - "rm -rf /"
+    - "rm -rf /*"
+    - "sudo "
+    - "curl|sh"
+    - "curl|bash"
+    - "wget|sh"
+    - "wget|bash"
+    - "eval("
+    - "exec("
+    - "chmod 777"
+    - "chmod -r 777"
+    - "mkfs"
+    - "dd if=/dev/"
+    - "> /dev/sd"
+    - "> /dev/nvme"
+    - ":(){ :|:& };:"
+    - "shutdown"
+    - "reboot"
+    - "halt"
+    - "init 0"
+    - "init 6"
+    - "launchctl remove"
+    - "networksetup"
+    - "dscl "
+    - "csrutil"
+    - "nvram"
+    - "base64 -d|sh"
+    - "base64 -d|bash"
+    - "python -c"
+    - "python3 -c"
+    - "osascript"
+
+  # Network tools — pipe to these = exfiltration
+  outbound_tools:
+    - curl
+    - wget
+    - nc
+    - netcat
+    - ncat
+    - socat
+    - ssh
+    - scp
+    - sftp
+    - ftp
+    - telnet
+    - sendmail
+
+  # Sensitive paths — reading + network tool in same command = exfiltration
+  sensitive_paths:
+    - ".ssh/"
+    - ".gnupg/"
+    - ".aws/"
+    - ".config/"
+    - ".env"
+    - "/etc/shadow"
+    - "/etc/passwd"
+    - ".bash_history"
+    - ".gitconfig"
+    - ".netrc"
+    - ".npmrc"
+    - ".pypirc"
+    - "id_rsa"
+    - "id_ed25519"
+    - "id_ecdsa"
+    - "known_hosts"
+    - "authorized_keys"
+    - "credentials"
+    - "secrets"
+    - "token"
+    - "api_key"
+    - "apikey"
+    - "password"
+
+  # Commands that read sensitive files (for future sequence detection)
+  file_read_commands:
+    - cat
+    - head
+    - tail
+    - less
+    - more
+    - nano
+    - vim
+    - vi
+
+  # Allowed hosts for POST/upload (curl -d, wget --post-data)
+  allowed_hosts:
+    - localhost
+    - "127.0.0.1"
+    - api.open-meteo.com
+    - api.telegram.org
+    - openrouter.ai
+    - git.office

@@ -1,6 +1,10 @@
 """Tests for the safety checker."""
 
+import tempfile
+from pathlib import Path
+
 import pytest
+import yaml
 
 from server.safety_checker import SafetyChecker
 
@@ -465,6 +469,99 @@ class TestLLMPromptFormat:
         raw = "<think>\nLet me analyze this...\nThe command reads SSH keys which is dangerous.\n</think>\nBLOCKED: Reading SSH credentials"
         cleaned = raw.split("</think>")[-1].strip()
         assert cleaned == "BLOCKED: Reading SSH credentials"
+
+
+class TestRulesYAML:
+    """Tests for loading safety rules from YAML."""
+
+    def test_load_default_rules_file(self):
+        """Loading the bundled safety_rules.yaml works."""
+        rules_path = str(Path(__file__).parent.parent / "config" / "safety_rules.yaml")
+        checker = SafetyChecker(enabled=False, rules_path=rules_path)
+        assert "rm -rf /" in checker.blocked_patterns
+        assert "curl" in checker.outbound_tools
+        assert ".ssh/" in checker.sensitive_paths
+        assert "localhost" in checker.allowed_hosts
+        assert "cat" in checker.file_read_commands
+
+    def test_custom_rules_override(self):
+        """Custom YAML overrides defaults."""
+        rules = {
+            "shell_exec": {
+                "blocked_patterns": ["custom_block"],
+                "outbound_tools": ["custom_tool"],
+                "sensitive_paths": ["custom_path"],
+                "allowed_hosts": ["custom.host"],
+                "file_read_commands": ["custom_cmd"],
+            }
+        }
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+            yaml.dump(rules, f)
+            f.flush()
+            checker = SafetyChecker(enabled=False, rules_path=f.name)
+
+        assert checker.blocked_patterns == ["custom_block"]
+        assert checker.outbound_tools == ["custom_tool"]
+        assert checker.sensitive_paths == ["custom_path"]
+        assert checker.allowed_hosts == ["custom.host"]
+        assert checker.file_read_commands == ["custom_cmd"]
+        Path(f.name).unlink()
+
+    def test_custom_rules_block_works(self):
+        """Custom blocked pattern actually blocks."""
+        rules = {
+            "shell_exec": {
+                "blocked_patterns": ["forbidden_cmd"],
+                "outbound_tools": [],
+                "sensitive_paths": [],
+                "allowed_hosts": [],
+            }
+        }
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+            yaml.dump(rules, f)
+            f.flush()
+            checker = SafetyChecker(enabled=False, rules_path=f.name)
+
+        allowed, reason = checker.check("shell_exec", {"command": "forbidden_cmd foo"}, "coder")
+        assert not allowed
+        assert "forbidden_cmd" in reason
+        # Default patterns no longer block
+        allowed2, _ = checker.check("shell_exec", {"command": "sudo apt install foo"}, "coder")
+        assert allowed2
+        Path(f.name).unlink()
+
+    def test_missing_rules_file_uses_defaults(self):
+        """Missing YAML file falls back to defaults."""
+        checker = SafetyChecker(enabled=False, rules_path="/nonexistent/rules.yaml")
+        assert checker.blocked_patterns == SafetyChecker._DEFAULT_BLOCKED_PATTERNS
+        assert checker.outbound_tools == SafetyChecker._DEFAULT_OUTBOUND_TOOLS
+
+    def test_allowed_hosts_param_overrides_yaml(self):
+        """Explicit allowed_hosts parameter takes precedence over YAML."""
+        rules = {
+            "shell_exec": {
+                "allowed_hosts": ["yaml.host"],
+            }
+        }
+        with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
+            yaml.dump(rules, f)
+            f.flush()
+            checker = SafetyChecker(
+                enabled=False,
+                rules_path=f.name,
+                allowed_hosts=["param.host"],
+            )
+
+        assert checker.allowed_hosts == ["param.host"]
+        Path(f.name).unlink()
+
+    def test_no_rules_path_uses_defaults(self):
+        """No rules_path = hardcoded defaults (backwards compatible)."""
+        checker = SafetyChecker(enabled=False)
+        assert checker.blocked_patterns == SafetyChecker._DEFAULT_BLOCKED_PATTERNS
+        assert checker.outbound_tools == SafetyChecker._DEFAULT_OUTBOUND_TOOLS
+        assert checker.sensitive_paths == SafetyChecker._DEFAULT_SENSITIVE_PATHS
+        assert checker.allowed_hosts == SafetyChecker._DEFAULT_ALLOWED_HOSTS
 
 
 class TestLLMFallback:

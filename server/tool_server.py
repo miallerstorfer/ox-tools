@@ -53,6 +53,7 @@ safety_checker = SafetyChecker(
     fail_mode=config.safety.fail_mode,
     skip_tools=config.safety.skip_tools,
     allowed_hosts=config.safety.allowed_hosts,
+    rules_path=config.safety.rules_path,
 )
 executor = ToolExecutor(registry, permissions, safety_checker)
 
