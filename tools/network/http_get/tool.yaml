@@ -1,0 +1,60 @@
+name: http_get
+version: "1.0.0"
+category: network
+description: "Makes an HTTP GET request to an allowed API domain. Returns parsed JSON or raw text. Domain must be on the allowlist."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    url:
+      type: string
+      description: "Full URL to call"
+    headers:
+      type: object
+      description: "Additional headers (optional, merged with defaults)"
+      default: {}
+    timeout:
+      type: integer
+      description: "Timeout in seconds (default: from config)"
+      default: 0
+    parse_json:
+      type: boolean
+      description: "Parse response as JSON (default: true). False returns raw text."
+      default: true
+  required:
+    - url
+
+returns:
+  type: object
+  properties:
+    url:
+      type: string
+    status_code:
+      type: integer
+    headers:
+      type: object
+      description: "Response headers"
+    data:
+      description: "Parsed JSON or raw text"
+    content_type:
+      type: string
+    response_bytes:
+      type: integer
+    time_ms:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 60
+  max_output_bytes: 5242880
+
+tags:
+  - http
+  - api
+  - get
+  - rest
+  - finance

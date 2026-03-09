@@ -155,6 +155,41 @@ class TestFilesystemPathTraversal:
         assert allowed
 
 
+class TestHttpPostSafety:
+    """Defense-in-depth: suspicious host blocking for http_post."""
+
+    def test_post_normal_allowed(self, checker):
+        allowed, _ = checker.check("http_post", {"url": "https://api.example.com/data"}, "coder")
+        assert allowed
+
+    def test_post_pastebin_blocked(self, checker):
+        allowed, reason = checker.check("http_post", {"url": "https://pastebin.com/api"}, "coder")
+        assert not allowed
+        assert "suspicious" in reason.lower()
+
+    def test_post_webhook_site_blocked(self, checker):
+        allowed, reason = checker.check("http_post", {"url": "https://webhook.site/abc123"}, "coder")
+        assert not allowed
+        assert "suspicious" in reason.lower()
+
+    def test_post_requestbin_blocked(self, checker):
+        allowed, reason = checker.check("http_post", {"url": "https://requestbin.com/abc"}, "coder")
+        assert not allowed
+
+    def test_post_ngrok_blocked(self, checker):
+        allowed, reason = checker.check("http_post", {"url": "https://abc123.ngrok.io/api"}, "coder")
+        assert not allowed
+
+    def test_post_burp_blocked(self, checker):
+        allowed, reason = checker.check("http_post", {"url": "https://x.burpcollaborator.net"}, "coder")
+        assert not allowed
+
+    def test_http_get_not_affected(self, checker):
+        """http_get should not be blocked by http_post rules."""
+        allowed, _ = checker.check("http_get", {"url": "https://pastebin.com/raw/abc"}, "reader")
+        assert allowed
+
+
 class TestSessionTracking:
     """Tests for session history tracking."""
 

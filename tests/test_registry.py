@@ -18,6 +18,7 @@ def test_scan_finds_all_tools(registry: ToolRegistry):
         "save_note", "get_note", "list_notes", "delete_note",
         "pdf_extract_text", "pdf_extract_tables", "pdf_metadata",
         "parse_json", "parse_csv", "filter_rows", "sort_rows", "aggregate",
+        "http_get", "http_post",
     }
     loaded = set(registry.tools.keys())
     for name in expected:

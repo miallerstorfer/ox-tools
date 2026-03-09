@@ -21,3 +21,4 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["tests", "tools"]
 python_files = ["test_*.py"]
+addopts = "--import-mode=importlib"

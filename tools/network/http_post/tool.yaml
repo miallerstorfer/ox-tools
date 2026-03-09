@@ -1,0 +1,63 @@
+name: http_post
+version: "1.0.0"
+category: network
+description: "Makes an HTTP POST request to an allowed API domain. Sends JSON body. Domain must be on the allowlist."
+permission_level: write
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    url:
+      type: string
+      description: "Full URL to call"
+    body:
+      type: object
+      description: "Request body (will be JSON-encoded)"
+      default: {}
+    headers:
+      type: object
+      description: "Additional headers"
+      default: {}
+    timeout:
+      type: integer
+      description: "Timeout in seconds"
+      default: 0
+    parse_json:
+      type: boolean
+      description: "Parse response as JSON"
+      default: true
+  required:
+    - url
+
+returns:
+  type: object
+  properties:
+    url:
+      type: string
+    status_code:
+      type: integer
+    headers:
+      type: object
+    data:
+      description: "Parsed JSON or raw text"
+    content_type:
+      type: string
+    response_bytes:
+      type: integer
+    time_ms:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 60
+  max_output_bytes: 5242880
+
+tags:
+  - http
+  - api
+  - post
+  - rest
+  - finance

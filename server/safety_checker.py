@@ -368,6 +368,22 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
                 if isinstance(value, str) and "force" in value.lower():
                     return False, "Force-push is not allowed"
 
+        # http_post: Defense-in-depth suspicious host check
+        if tool_name == "http_post":
+            url = arguments.get("url", "")
+            if isinstance(url, str):
+                from urllib.parse import urlparse as _urlparse
+                try:
+                    host = _urlparse(url).hostname or ""
+                    suspicious = [
+                        "pastebin.com", "webhook.site", "requestbin.com",
+                        "ngrok.io", "burpcollaborator.net",
+                    ]
+                    if any(s in host for s in suspicious):
+                        return False, f"POST to suspicious host: {host}"
+                except Exception:
+                    pass
+
         # Other tools pass deterministic check by default
         return True, ""
 
