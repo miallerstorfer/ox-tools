@@ -1,4 +1,4 @@
-# agent-tools
+# ox-tools
 
 A standardized tool library for AI agents. Works with any agent framework that supports OpenAI-compatible function calling.
 
@@ -118,7 +118,7 @@ You can maintain a separate repository with private tools that override the publ
 ```yaml
 # my-private-tools/config/tool_server.yaml
 tool_paths:
-  - "../agent-tools/tools"    # Public tools (scanned first)
+  - "../ox-tools/tools"    # Public tools (scanned first)
   - "./tools"                 # Private tools (override on name collision)
 
 policies_path: "./policies"   # Your agent definitions

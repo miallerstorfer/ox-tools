@@ -443,7 +443,7 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
                 data=payload,
                 headers={
                     "Content-Type": "application/json",
-                    "User-Agent": "agent-tools-safety/1.0",
+                    "User-Agent": "ox-tools-safety/1.0",
                 },
             )
 

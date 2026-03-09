@@ -1,4 +1,4 @@
-"""Shared test fixtures for agent-tools."""
+"""Shared test fixtures for ox-tools."""
 
 from __future__ import annotations
 

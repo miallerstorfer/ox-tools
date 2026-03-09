@@ -1,5 +1,5 @@
 [project]
-name = "agent-tools"
+name = "ox-tools"
 version = "1.0.0"
 description = "A standardized tool library for AI agents with OpenAI-compatible function calling"
 requires-python = ">=3.12"

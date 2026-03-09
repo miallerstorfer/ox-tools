@@ -1,4 +1,4 @@
-"""Tool Server — FastAPI server for the agent-tools system.
+"""Tool Server — FastAPI server for the ox-tools system.
 
 Serves tools as OpenAI-compatible function calling definitions
 and executes tools via the executor.

@@ -55,7 +55,7 @@ API_URL = (
 )
 
 try:
-    req = urllib.request.Request(API_URL, headers={"User-Agent": "agent-tools/1.0"})
+    req = urllib.request.Request(API_URL, headers={"User-Agent": "ox-tools/1.0"})
     with urllib.request.urlopen(req, timeout=10) as resp:
         data = json.loads(resp.read().decode())
 except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as e:
