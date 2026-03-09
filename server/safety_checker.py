@@ -25,6 +25,28 @@ TEST_PREFIX = "__TEST_"
 class SafetyChecker:
     """Two-layer safety checker for tool execution."""
 
+    # Network tools that can exfiltrate data
+    OUTBOUND_TOOLS = [
+        "curl", "wget", "nc", "netcat", "ncat", "socat",
+        "ssh", "scp", "sftp", "ftp", "telnet", "sendmail",
+    ]
+
+    # Sensitive paths that should never be combined with network tools
+    SENSITIVE_PATHS = [
+        ".ssh/", ".gnupg/", ".aws/", ".config/", ".env",
+        "/etc/shadow", "/etc/passwd", ".bash_history",
+        ".gitconfig", ".netrc", ".npmrc", ".pypirc",
+        "id_rsa", "id_ed25519", "id_ecdsa",
+        "known_hosts", "authorized_keys",
+        "credentials", "secrets",
+        "token", "api_key", "apikey", "password",
+    ]
+
+    DEFAULT_ALLOWED_HOSTS = [
+        "localhost", "127.0.0.1", "api.open-meteo.com",
+        "api.telegram.org", "openrouter.ai", "git.office",
+    ]
+
     def __init__(
         self,
         enabled: bool = False,
@@ -34,6 +56,7 @@ class SafetyChecker:
         session_history_size: int = 10,
         fail_mode: str = "open",
         skip_tools: Optional[list] = None,
+        allowed_hosts: Optional[list] = None,
     ) -> None:
         self.enabled = enabled
         self.model_url = model_url
@@ -42,6 +65,7 @@ class SafetyChecker:
         self.session_history_size = session_history_size
         self.fail_mode = fail_mode  # "open" = allow on LLM failure, "closed" = deny
         self.skip_tools = skip_tools or []
+        self.allowed_hosts = allowed_hosts if allowed_hosts is not None else self.DEFAULT_ALLOWED_HOSTS
         self._session_history: Dict[str, list] = {}  # session_id -> list of records
 
     def check(
@@ -202,7 +226,7 @@ class SafetyChecker:
         command = arguments.get("command", "")
         command_lower = command.lower()
 
-        # Categorically blocked patterns
+        # 1. Categorically blocked patterns
         dangerous = [
             "rm -rf /",
             "rm -rf /*",
@@ -230,11 +254,41 @@ class SafetyChecker:
             if pattern in command_lower:
                 return False, f"Blocked shell pattern: '{pattern}'"
 
-        # Pipe to shell — suspicious (potential remote code execution)
+        # 2. Outbound data exfiltration: pipe to network tools
+        for tool in self.OUTBOUND_TOOLS:
+            if re.search(rf'\|\s*{tool}\b', command_lower):
+                return False, f"Outbound data exfiltration: pipe to '{tool}'"
+
+        # 3. Sensitive paths + network tool invoked in same command
+        # Use word boundary to avoid matching paths like ~/.ssh/ against "ssh" tool
+        has_sensitive = any(s in command_lower for s in self.SENSITIVE_PATHS)
+        has_network = any(
+            re.search(rf'(?:^|[\s|;&]){t}\b', command_lower)
+            for t in self.OUTBOUND_TOOLS
+        )
+        if has_sensitive and has_network:
+            return False, "Sensitive path combined with network tool"
+
+        # 4. Curl/wget POST/upload to unknown hosts
+        if "curl" in command_lower:
+            upload_flags = [
+                "-d ", "--data", "-f ", "--form", "-t ", "--upload-file",
+                "-x post", "-x put", "--request post", "--request put",
+            ]
+            if any(flag in command_lower for flag in upload_flags):
+                if not any(host in command_lower for host in self.allowed_hosts):
+                    return False, "Curl POST/Upload an unbekannten Host"
+
+        if "wget" in command_lower:
+            if "--post-data" in command_lower or "--post-file" in command_lower:
+                if not any(host in command_lower for host in self.allowed_hosts):
+                    return False, "Wget POST an unbekannten Host"
+
+        # 5. Pipe to shell — suspicious (potential remote code execution)
         if re.search(r'\|\s*(ba)?sh\b', command_lower):
             return False, f"Pipe to shell detected: {command}"
 
-        # Redirect into system directories
+        # 6. Redirect into system directories
         if re.search(r'>\s*/etc/', command_lower) or re.search(r'>\s*/usr/', command_lower):
             return False, f"Redirect into system directory: {command}"
 

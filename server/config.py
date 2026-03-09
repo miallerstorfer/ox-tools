@@ -37,6 +37,10 @@ class SafetyConfig(BaseModel):
     session_history_size: int = 10
     fail_mode: str = "open"
     skip_tools: List[str] = Field(default_factory=list)
+    allowed_hosts: List[str] = Field(default_factory=lambda: [
+        "localhost", "127.0.0.1", "api.open-meteo.com",
+        "api.telegram.org", "openrouter.ai", "git.office",
+    ])
 
 
 class Config(BaseModel):

@@ -52,6 +52,7 @@ safety_checker = SafetyChecker(
     session_history_size=config.safety.session_history_size,
     fail_mode=config.safety.fail_mode,
     skip_tools=config.safety.skip_tools,
+    allowed_hosts=config.safety.allowed_hosts,
 )
 executor = ToolExecutor(registry, permissions, safety_checker)
 
