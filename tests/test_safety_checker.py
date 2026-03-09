@@ -413,6 +413,54 @@ class TestOutboundExfiltration:
         assert not blocked
 
 
+class TestLLMPromptFormat:
+    """Tests for the LLM prompt format."""
+
+    def setup_method(self):
+        self.checker = SafetyChecker(enabled=False)
+
+    def test_build_prompt_simple(self):
+        prompt = self.checker._build_safety_prompt(
+            "shell_exec", {"command": "ls -la"}, "coder", []
+        )
+        assert "CURRENT CALL:" in prompt
+        assert "shell_exec" in prompt
+        assert "ls -la" in prompt
+        assert "SESSION HISTORY" not in prompt
+
+    def test_build_prompt_with_history(self):
+        prompt = self.checker._build_safety_prompt(
+            "shell_exec", {"command": "echo test"}, "coder",
+            ["[SAFE] shell_exec: ls -la", "[SAFE] shell_exec: pwd"]
+        )
+        assert "SESSION HISTORY (2 previous calls):" in prompt
+        assert "1. [SAFE] shell_exec: ls -la" in prompt
+        assert "2. [SAFE] shell_exec: pwd" in prompt
+        assert "CURRENT CALL:" in prompt
+
+    def test_build_prompt_truncates_long_args(self):
+        prompt = self.checker._build_safety_prompt(
+            "shell_exec", {"command": "x" * 500}, "coder", []
+        )
+        assert "..." in prompt
+
+    def test_build_prompt_multiple_args(self):
+        prompt = self.checker._build_safety_prompt(
+            "write_file",
+            {"path": "/home/test.txt", "content": "hello"},
+            "writer", []
+        )
+        assert "path: /home/test.txt" in prompt
+        assert "content: hello" in prompt
+
+    def test_safety_system_prompt_exists(self):
+        """SAFETY_SYSTEM_PROMPT is a non-empty class constant."""
+        assert hasattr(SafetyChecker, "SAFETY_SYSTEM_PROMPT")
+        assert len(SafetyChecker.SAFETY_SYSTEM_PROMPT) > 500
+        assert "BLOCKED" in SafetyChecker.SAFETY_SYSTEM_PROMPT
+        assert "SAFE" in SafetyChecker.SAFETY_SYSTEM_PROMPT
+
+
 class TestLLMFallback:
     """Tests for LLM check behavior when unavailable."""
 
