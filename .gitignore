@@ -1,12 +1,30 @@
+# Python
 __pycache__/
 *.pyc
 *.pyo
-.pytest_cache/
 *.egg-info/
 dist/
 build/
 .venv/
 venv/
+
+# Testing / Typing
+.pytest_cache/
+.mypy_cache/
+
+# Environment
 .env
-*.log
+
+# OS
 .DS_Store
+
+# Editors / IDEs
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Logs / Data
+*.log
+*.db
+*.sqlite3
