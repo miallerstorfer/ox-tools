@@ -1,0 +1,49 @@
+name: web_fetch_batch
+version: "1.0.0"
+category: network
+description: "Fetches up to 5 URLs in parallel and extracts article text as Markdown. Returns results for each URL."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    urls:
+      type: array
+      items:
+        type: string
+      description: "List of URLs to fetch (max 5)"
+    timeout:
+      type: integer
+      description: "Timeout per URL in seconds (default: 10, max: 30)"
+      default: 10
+  required:
+    - urls
+
+returns:
+  type: object
+  properties:
+    results:
+      type: array
+      description: "Extraction results per URL"
+    total:
+      type: integer
+    successful:
+      type: integer
+    failed:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 60
+  max_output_bytes: 5242880
+
+tags:
+  - web
+  - fetch
+  - batch
+  - article
+  - markdown
+  - research

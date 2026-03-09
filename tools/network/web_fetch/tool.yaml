@@ -1,0 +1,54 @@
+name: web_fetch
+version: "1.0.0"
+category: network
+description: "Fetches a URL and extracts article text as clean Markdown. Returns title, text, publish date, and word count."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    url:
+      type: string
+      description: "URL to fetch"
+    timeout:
+      type: integer
+      description: "Timeout in seconds (default: 10, max: 30)"
+      default: 10
+  required:
+    - url
+
+returns:
+  type: object
+  properties:
+    url:
+      type: string
+      description: "The fetched URL"
+    title:
+      type: string
+      description: "Extracted article title"
+    text:
+      type: string
+      description: "Article text as Markdown"
+    publish_date:
+      type: string
+      description: "Publish date if extractable (ISO 8601 or empty)"
+    word_count:
+      type: integer
+      description: "Word count of extracted text"
+    success:
+      type: boolean
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 30
+  max_output_bytes: 1048576
+
+tags:
+  - web
+  - fetch
+  - article
+  - markdown
+  - research
