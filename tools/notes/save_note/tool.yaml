@@ -1,0 +1,56 @@
+name: save_note
+version: "1.0.0"
+category: notes
+description: "Saves a note with a key and markdown text. Creates or updates. Supports tags for categorization."
+permission_level: write
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    key:
+      type: string
+      description: "Unique key for the note (e.g. 'etf-review-reminder', 'offene-frage-steuerberater'). Will be slugified."
+    text:
+      type: string
+      description: "Note content (Markdown)"
+    tags:
+      type: array
+      items:
+        type: string
+      description: "Optional tags for categorization (e.g. ['finance', 'reminder'])"
+      default: []
+    append:
+      type: boolean
+      description: "Append to existing note instead of overwriting (default: false)"
+      default: false
+  required:
+    - key
+    - text
+
+returns:
+  type: object
+  properties:
+    key:
+      type: string
+    path:
+      type: string
+    created:
+      type: string
+    updated:
+      type: string
+    size_bytes:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 5
+  max_output_bytes: 4096
+
+tags:
+  - notes
+  - clipboard
+  - memory
+  - save

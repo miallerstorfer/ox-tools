@@ -15,6 +15,7 @@ def test_scan_finds_all_tools(registry: ToolRegistry):
         "move_file", "file_info",
         "schedule_once", "schedule_recurring", "schedule_list", "schedule_cancel",
         "calculate", "percentage", "compound_interest", "weighted_average",
+        "save_note", "get_note", "list_notes", "delete_note",
     }
     loaded = set(registry.tools.keys())
     for name in expected:
@@ -51,7 +52,7 @@ def test_get_tools_by_category(registry: ToolRegistry):
 
 def test_count_by_maturity(registry: ToolRegistry):
     counts = registry.count_by_maturity()
-    assert counts.get("stable", 0) >= 28
+    assert counts.get("stable", 0) >= 32
 
 
 def test_multi_path_override():

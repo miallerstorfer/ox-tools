@@ -1,0 +1,42 @@
+name: get_note
+version: "1.0.0"
+category: notes
+description: "Retrieves a note by key. Returns the full markdown content with metadata."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    key:
+      type: string
+      description: "Note key (e.g. 'etf-review-reminder')"
+  required:
+    - key
+
+returns:
+  type: object
+  properties:
+    key:
+      type: string
+    text:
+      type: string
+    tags:
+      type: array
+    created:
+      type: string
+    updated:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 5
+  max_output_bytes: 131072
+
+tags:
+  - notes
+  - clipboard
+  - memory
+  - read

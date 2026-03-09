@@ -1,0 +1,36 @@
+name: delete_note
+version: "1.0.0"
+category: notes
+description: "Deletes a note by key."
+permission_level: write
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    key:
+      type: string
+      description: "Note key to delete"
+  required:
+    - key
+
+returns:
+  type: object
+  properties:
+    key:
+      type: string
+    deleted:
+      type: boolean
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 5
+  max_output_bytes: 4096
+
+tags:
+  - notes
+  - clipboard
+  - memory
+  - delete

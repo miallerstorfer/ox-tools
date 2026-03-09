@@ -1,0 +1,44 @@
+name: list_notes
+version: "1.0.0"
+category: notes
+description: "Lists all notes with key, tags, created/updated dates, and size. Optional tag filter."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    tag:
+      type: string
+      description: "Filter by tag (optional, e.g. 'finance')"
+      default: ""
+    sort_by:
+      type: string
+      description: "Sort by: updated, created, key (default: updated)"
+      default: "updated"
+    limit:
+      type: integer
+      description: "Max results (default: 50)"
+      default: 50
+  required: []
+
+returns:
+  type: object
+  properties:
+    notes:
+      type: array
+    total:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 131072
+
+tags:
+  - notes
+  - clipboard
+  - memory
+  - list

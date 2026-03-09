@@ -1,0 +1,14 @@
+# config/notes.yaml
+# Clipboard / Notizen Konfiguration
+
+# Verzeichnis für Notizen (muss in filesystem Allowlist sein!)
+notes_dir: "~/workspace/notes"
+
+# Maximale Notiz-Größe in Bytes
+max_note_bytes: 102400    # 100 KB
+
+# Maximale Anzahl Notizen
+max_notes: 500
+
+# Tags erlauben (Frontmatter in den Markdown-Dateien)
+enable_tags: true
