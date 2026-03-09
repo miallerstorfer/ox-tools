@@ -1,0 +1,81 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Info 7 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Length 260 >>
+stream
+BT
+/F1 20 Tf
+50 750 Td
+(Test Document) Tj
+/F1 12 Tf
+0 -30 Td
+(This is a sample PDF for testing the ox-tools PDF extraction.) Tj
+0 -20 Td
+(It contains text on page one and a table on page two.) Tj
+0 -20 Td
+(Finance keyword: ETF portfolio review Q1 2026.) Tj
+ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 3 0 R /Resources << /Font << /F1 6 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 585 >>
+stream
+0.5 w
+50 700 m 400 700 l S
+50 680 m 400 680 l S
+50 660 m 400 660 l S
+50 640 m 400 640 l S
+50 620 m 400 620 l S
+50 700 m 50 620 l S
+170 700 m 170 620 l S
+280 700 m 280 620 l S
+400 700 m 400 620 l S
+BT /F1 10 Tf
+1 0 0 1 55 685 Tm (Name) Tj
+1 0 0 1 175 685 Tm (Value) Tj
+1 0 0 1 285 685 Tm (Category) Tj
+1 0 0 1 55 665 Tm (MSCI World) Tj
+1 0 0 1 175 665 Tm (45000) Tj
+1 0 0 1 285 665 Tm (ETF) Tj
+1 0 0 1 55 645 Tm (S&P 500) Tj
+1 0 0 1 175 645 Tm (32000) Tj
+1 0 0 1 285 645 Tm (ETF) Tj
+1 0 0 1 55 625 Tm (Bond Fund) Tj
+1 0 0 1 175 625 Tm (18000) Tj
+1 0 0 1 285 625 Tm (Fixed Income) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 6 0 R >> >> >>
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+8 0 obj
+<< /Title (Test PDF) /Author (ox-tools) /Creator (generate_test_pdf.py) /Producer (ox-tools test suite) /CreationDate (D:20260101120000+00'00') >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000070 00000 n 
+0000000133 00000 n 
+0000000443 00000 n 
+0000000569 00000 n 
+0000001204 00000 n 
+0000001330 00000 n 
+0000001400 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R /Info 8 0 R >>
+startxref
+1562
+%%EOF

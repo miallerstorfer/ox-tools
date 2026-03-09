@@ -1,0 +1,44 @@
+name: pdf_metadata
+version: "1.0.0"
+category: document
+description: "Returns PDF metadata: author, title, creation date, page count, file size, and whether it has a text layer."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    path:
+      type: string
+      description: "Path to PDF file"
+  required:
+    - path
+
+returns:
+  type: object
+  properties:
+    path:
+      type: string
+    page_count:
+      type: integer
+    title:
+      type: string
+    author:
+      type: string
+    has_text:
+      type: boolean
+    file_size_bytes:
+      type: integer
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 15
+  max_output_bytes: 4096
+
+tags:
+  - pdf
+  - document
+  - metadata
+  - info
