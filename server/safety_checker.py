@@ -413,6 +413,10 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
 
             answer = data["choices"][0]["message"]["content"].strip()
 
+            # Strip <think>...</think> blocks (Qwen3 reasoning)
+            if "</think>" in answer:
+                answer = answer.split("</think>")[-1].strip()
+
             # Take first line only (model may produce extra output)
             first_line = answer.split("\n")[0].strip()
             first_upper = first_line.upper()

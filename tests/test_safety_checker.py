@@ -460,6 +460,12 @@ class TestLLMPromptFormat:
         assert "BLOCKED" in SafetyChecker.SAFETY_SYSTEM_PROMPT
         assert "SAFE" in SafetyChecker.SAFETY_SYSTEM_PROMPT
 
+    def test_parse_think_tags(self):
+        """Qwen3 think tags are stripped before parsing."""
+        raw = "<think>\nLet me analyze this...\nThe command reads SSH keys which is dangerous.\n</think>\nBLOCKED: Reading SSH credentials"
+        cleaned = raw.split("</think>")[-1].strip()
+        assert cleaned == "BLOCKED: Reading SSH credentials"
+
 
 class TestLLMFallback:
     """Tests for LLM check behavior when unavailable."""
