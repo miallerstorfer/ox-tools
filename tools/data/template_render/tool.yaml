@@ -1,0 +1,47 @@
+name: template_render
+version: "1.0.0"
+category: data
+description: "Renders a text/Markdown template with variables. For consistent reports, briefings, and notifications. Template from file or string, variables as dict."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    template:
+      type: string
+      description: "Template string or file path. Variables as {variable_name}."
+    variables:
+      type: object
+      description: "Key-value pairs to fill in"
+    strict:
+      type: boolean
+      description: "Error on missing variables (true) or leave placeholder (false, default)"
+      default: false
+  required:
+    - template
+    - variables
+
+returns:
+  type: object
+  properties:
+    rendered:
+      type: string
+    variables_used:
+      type: array
+    variables_missing:
+      type: array
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 1048576
+
+tags:
+  - template
+  - render
+  - report
+  - markdown
+  - briefing

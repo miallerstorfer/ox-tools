@@ -155,6 +155,23 @@ class TestFilesystemPathTraversal:
         assert allowed
 
 
+class TestArchiveSafety:
+    """Defense-in-depth: path traversal blocking for archive."""
+
+    def test_archive_normal_allowed(self, checker):
+        allowed, _ = checker.check("archive", {"operation": "create", "source": "/tmp/dir", "destination": "/tmp/out.tar.gz"}, "coder")
+        assert allowed
+
+    def test_archive_source_traversal_blocked(self, checker):
+        allowed, reason = checker.check("archive", {"operation": "create", "source": "../../etc/passwd"}, "coder")
+        assert not allowed
+        assert "traversal" in reason.lower()
+
+    def test_archive_destination_traversal_blocked(self, checker):
+        allowed, reason = checker.check("archive", {"operation": "extract", "source": "/tmp/a.tar", "destination": "../../tmp/evil"}, "coder")
+        assert not allowed
+
+
 class TestHttpPostSafety:
     """Defense-in-depth: suspicious host blocking for http_post."""
 

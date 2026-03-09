@@ -1,0 +1,44 @@
+name: env_config
+version: "1.0.0"
+category: system
+description: "Read-only access to configuration values and environment variables. For agent self-configuration. No write access — config changes only via Git."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    operation:
+      type: string
+      description: "get_config (read YAML config), get_env (read env var), list_config (list available configs)"
+    key:
+      type: string
+      description: "Config file name (get_config) or env var name (get_env)"
+      default: ""
+    extract:
+      type: string
+      description: "Dot-notation path into config (e.g. 'safety.enabled', 'server.port')"
+      default: ""
+  required:
+    - operation
+
+returns:
+  type: object
+  properties:
+    operation:
+      type: string
+    data:
+      description: "Config data or env var value"
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 131072
+
+tags:
+  - config
+  - environment
+  - settings
+  - system

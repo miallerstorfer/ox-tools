@@ -1,0 +1,52 @@
+name: net_check
+version: "1.0.0"
+category: network
+description: "Network health check: ping hosts, check ports, resolve DNS. For infrastructure monitoring (NAS, git.office, ProLiant). Only allowed hosts."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    operation:
+      type: string
+      description: "ping, port_check, or dns_resolve"
+    host:
+      type: string
+      description: "Hostname or IP"
+    port:
+      type: integer
+      description: "Port number (required for port_check)"
+      default: 0
+    timeout:
+      type: integer
+      description: "Timeout in seconds (default: 5)"
+      default: 5
+  required:
+    - operation
+    - host
+
+returns:
+  type: object
+  properties:
+    operation:
+      type: string
+    host:
+      type: string
+    result:
+      type: object
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 30
+  max_output_bytes: 65536
+
+tags:
+  - network
+  - ping
+  - dns
+  - port
+  - monitoring
+  - infrastructure

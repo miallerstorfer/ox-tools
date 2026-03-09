@@ -1,0 +1,16 @@
+# Network Health Check Konfiguration
+
+# Nur diese Hosts dürfen geprüft werden
+allowed_hosts:
+  - "localhost"
+  - "127.0.0.1"
+  - "git.office"
+  - "nas.local"
+  - "skynet.local"
+
+# Bekannte Services (für das Morning-Briefing)
+known_services:
+  - {host: "git.office", port: 22, name: "Git SSH"}
+  - {host: "nas.local", port: 445, name: "NAS SMB"}
+  - {host: "localhost", port: 8800, name: "Tool Server"}
+  - {host: "localhost", port: 11434, name: "Ollama"}

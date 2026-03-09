@@ -1,0 +1,51 @@
+name: archive
+version: "1.0.0"
+category: filesystem
+description: "Create, extract, and list archives (tar.gz, zip). Works within filesystem sandbox — both source and destination must be in allowed paths."
+permission_level: write
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    operation:
+      type: string
+      description: "create, extract, list_contents"
+    source:
+      type: string
+      description: "Source path: file/directory (create), archive file (extract/list)"
+    destination:
+      type: string
+      description: "Destination path: archive file (create), directory (extract). Not needed for list."
+      default: ""
+    format:
+      type: string
+      description: "Archive format: tar.gz (default), zip"
+      default: "tar.gz"
+  required:
+    - operation
+    - source
+
+returns:
+  type: object
+  properties:
+    operation:
+      type: string
+    path:
+      type: string
+    files:
+      type: array
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 60
+  max_output_bytes: 131072
+
+tags:
+  - archive
+  - tar
+  - zip
+  - compress
+  - backup

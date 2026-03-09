@@ -20,6 +20,7 @@ def test_scan_finds_all_tools(registry: ToolRegistry):
         "parse_json", "parse_csv", "filter_rows", "sort_rows", "aggregate",
         "http_get", "http_post",
         "ocr_extract", "describe_image",
+        "net_check", "hash", "archive", "diff", "template_render", "regex", "env_config",
     }
     loaded = set(registry.tools.keys())
     for name in expected:
@@ -56,7 +57,7 @@ def test_get_tools_by_category(registry: ToolRegistry):
 
 def test_count_by_maturity(registry: ToolRegistry):
     counts = registry.count_by_maturity()
-    assert counts.get("stable", 0) >= 40
+    assert counts.get("stable", 0) >= 47
 
 
 def test_multi_path_override():

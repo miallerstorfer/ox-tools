@@ -384,6 +384,13 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
                 except Exception:
                     pass
 
+        # archive: Defense-in-depth path traversal check
+        if tool_name == "archive":
+            for key in ("source", "destination"):
+                value = arguments.get(key, "")
+                if isinstance(value, str) and ".." in value:
+                    return False, f"Path traversal in archive '{key}': {value}"
+
         # Other tools pass deterministic check by default
         return True, ""
 

@@ -1,0 +1,51 @@
+name: diff
+version: "1.0.0"
+category: data
+description: "Compare files, texts, or JSON objects. Returns structured differences. For config reviews, factsheet changes, output comparison."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    operation:
+      type: string
+      description: "compare_files, compare_text, compare_json"
+    source_a:
+      type: string
+      description: "First file path or text/JSON string"
+    source_b:
+      type: string
+      description: "Second file path or text/JSON string"
+    context_lines:
+      type: integer
+      description: "Number of context lines around changes (for text diff, default: 3)"
+      default: 3
+  required:
+    - operation
+    - source_a
+    - source_b
+
+returns:
+  type: object
+  properties:
+    identical:
+      type: boolean
+    changes_count:
+      type: integer
+    diff:
+      description: "Formatted diff or structured changes"
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 15
+  max_output_bytes: 1048576
+
+tags:
+  - diff
+  - compare
+  - json
+  - text
+  - review

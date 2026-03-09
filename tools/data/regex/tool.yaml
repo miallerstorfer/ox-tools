@@ -1,0 +1,56 @@
+name: regex
+version: "1.0.0"
+category: data
+description: "Regular expression operations: match, replace, extract. Deterministic text processing for ISINs, dates, emails, patterns."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    operation:
+      type: string
+      description: "match (find all), replace, extract (named groups)"
+    text:
+      type: string
+      description: "Input text"
+    pattern:
+      type: string
+      description: "Regular expression pattern"
+    replacement:
+      type: string
+      description: "Replacement string (for replace operation)"
+      default: ""
+    flags:
+      type: string
+      description: "Regex flags: i (ignorecase), m (multiline), s (dotall). Combine: 'im'"
+      default: ""
+  required:
+    - operation
+    - text
+    - pattern
+
+returns:
+  type: object
+  properties:
+    matches:
+      type: array
+    count:
+      type: integer
+    operation:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 10
+  max_output_bytes: 1048576
+
+tags:
+  - regex
+  - text
+  - pattern
+  - extract
+  - isin
+  - finance

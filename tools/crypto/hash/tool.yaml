@@ -1,0 +1,54 @@
+name: hash
+version: "1.0.0"
+category: crypto
+description: "Cryptographic hashing and secure random generation. hash_file (SHA-256), hash_text, generate_password, generate_token. Deterministic hashing, cryptographically secure random."
+permission_level: read
+maturity: stable
+agent_whitelist: []
+
+parameters:
+  type: object
+  properties:
+    operation:
+      type: string
+      description: "hash_file, hash_text, generate_password, generate_token"
+    input:
+      type: string
+      description: "File path (hash_file) or text (hash_text). Ignored for generate_*."
+      default: ""
+    algorithm:
+      type: string
+      description: "Hash algorithm: sha256 (default), sha512, md5"
+      default: "sha256"
+    length:
+      type: integer
+      description: "Length for generate_password/generate_token (default: 32)"
+      default: 32
+    charset:
+      type: string
+      description: "For generate_password: 'full' (letters+digits+special), 'alphanumeric', 'hex'"
+      default: "full"
+  required:
+    - operation
+
+returns:
+  type: object
+  properties:
+    operation:
+      type: string
+    result:
+      type: string
+
+execution:
+  type: python
+  entrypoint: run.py
+  timeout_seconds: 30
+  max_output_bytes: 65536
+
+tags:
+  - crypto
+  - hash
+  - sha256
+  - password
+  - token
+  - security
