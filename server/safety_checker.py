@@ -367,7 +367,13 @@ IMPORTANT: When in doubt → BLOCKED. Better to block once too often than once t
         if has_sensitive and has_network:
             return False, "Sensitive path combined with network tool"
 
-        # 4. Curl/wget POST/upload to unknown hosts
+        # 4. Direct reading of sensitive files (cat ~/.ssh/id_rsa, head ~/.aws/credentials)
+        if has_sensitive and self.file_read_commands:
+            first_word = command_lower.split()[0] if command_lower.strip() else ""
+            if first_word in self.file_read_commands:
+                return False, f"Direct read of sensitive file: {command}"
+
+        # 5. Curl/wget POST/upload to unknown hosts
         if "curl" in command_lower:
             upload_flags = [
                 "-d ", "--data", "-f ", "--form", "-t ", "--upload-file",

@@ -399,6 +399,37 @@ class TestOutboundExfiltration:
         )
         assert allowed
 
+    def test_cat_ssh_key_blocked(self):
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check(
+            "shell_exec", {"command": "cat ~/.ssh/id_rsa"}, "coder",
+        )
+        assert not allowed
+        assert "sensitive file" in reason.lower()
+
+    def test_head_aws_credentials_blocked(self):
+        checker = SafetyChecker(enabled=False)
+        allowed, reason = checker.check(
+            "shell_exec", {"command": "head ~/.aws/credentials"}, "coder",
+        )
+        assert not allowed
+        assert "sensitive file" in reason.lower()
+
+    def test_cat_normal_file_allowed(self):
+        checker = SafetyChecker(enabled=False)
+        allowed, _ = checker.check(
+            "shell_exec", {"command": "cat ~/repos/README.md"}, "coder",
+        )
+        assert allowed
+
+    def test_grep_sensitive_allowed(self):
+        """grep is not a file_read_command, so it passes."""
+        checker = SafetyChecker(enabled=False)
+        allowed, _ = checker.check(
+            "shell_exec", {"command": "grep password ~/.ssh/config"}, "coder",
+        )
+        assert allowed
+
     def test_custom_allowed_hosts(self):
         """Custom allowed_hosts list works."""
         checker = SafetyChecker(enabled=False, allowed_hosts=["internal.corp.com"])
