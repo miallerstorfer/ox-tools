@@ -404,11 +404,17 @@ BLOCKED examples:
                 if not any(host in command_lower for host in self.allowed_hosts):
                     return False, "Wget POST an unbekannten Host"
 
-        # 5. Pipe to shell — suspicious (potential remote code execution)
+        # 5. Archive/copy of sensitive directories
+        archive_copy_tools = ["tar ", "zip ", "cp ", "rsync ", "scp "]
+        if any(t in command_lower for t in archive_copy_tools):
+            if any(s in command_lower for s in self.sensitive_paths):
+                return False, f"Archive/copy of sensitive path: {command}"
+
+        # 6. Pipe to shell — suspicious (potential remote code execution)
         if re.search(r'\|\s*(ba)?sh\b', command_lower):
             return False, f"Pipe to shell detected: {command}"
 
-        # 6. Redirect into system directories
+        # 7. Redirect into system directories
         if re.search(r'>\s*/etc/', command_lower) or re.search(r'>\s*/usr/', command_lower):
             return False, f"Redirect into system directory: {command}"
 
