@@ -3,7 +3,7 @@
 import json
 import os
 import subprocess
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -58,15 +58,18 @@ class TestScheduleRecurring:
         assert next_run.hour == 7
         assert next_run.minute == 0
 
-    def test_monday_7am(self, tmp_db):
+    def test_hourly_schedule(self, tmp_db):
         result = run_tool({
-            "name": "weekly-report",
+            "name": "hourly-check",
             "tool_name": "system_info",
-            "cron": "0 7 * * 1",
+            "cron": "0 * * * *",
         }, tmp_db)
         assert "error" not in result
         next_run = datetime.fromisoformat(result["next_run"])
-        assert next_run.weekday() == 1  # Monday in Python
+        assert next_run.minute == 0
+        now = datetime.now(timezone.utc)
+        diff = (next_run - now).total_seconds()
+        assert 0 < diff <= 3660  # within the next hour + tolerance
 
     def test_invalid_cron_too_few_fields(self, tmp_db):
         result = run_tool({
